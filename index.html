@@ -174,7 +174,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v15. Ages 6 to 9 (confirmed). Subject is still a guess: math. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v17. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -187,9 +187,9 @@ const ITEMS=[
  {n:'Wood Buckler',s:'shield',t:'wood',streak:3},{n:'Bronze Shield',s:'shield',t:'bronze',streak:5},{n:'Crystal Shield',s:'shield',t:'crystal',streak:8},{n:'Starlight Shield',s:'shield',t:'star',streak:12},
  {n:'Dragon Blade',s:'sword',t:'dragon',rare:1},{n:'Phoenix Helmet',s:'helmet',t:'phoenix',rare:1},{n:'Galaxy Armor',s:'chest',t:'galaxy',rare:1},{n:'Void Shield',s:'shield',t:'void',rare:1},
  {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1}];
-const LESSONS=['Counting to 100','Adding within 20','Taking away within 20','Times 2s, 5s and 10s','Times 8s','Sharing by 2','Halves and quarters','Telling time','Counting coins','Boss: Meadow review',
- 'Times 3s','Times 4s','Times 6s','Times 7s','Times 9s','Sharing by 3','Sharing by 5','Fact families','Times table mix','Boss: Desert review',
- 'Adding to 100','Taking away to 100','Place value: tens','Rounding to 10','Adding 3 numbers','Doubles','Halves','Adding and taking away','Big number mix','Boss: Final review'];
+const LESSONS=['Counting to 20','Adding within 5','Adding within 10','Taking away within 5','Skip counting by 2s','Taking away within 10','Which is more?','Making 10','Doubles to 10','Boss: Meadow review',
+ 'Counting to 50','Number after','Number before','Adding within 15','Taking away within 15','Tens and ones','Adding 3 numbers','Adding within 20','Taking away within 20','Boss: Desert review',
+ 'Counting by 5s','Counting by 10s','Adding tens','Tens and ones to 99','Missing numbers','Doubles to 20','Which is bigger to 100?','Adding and taking away','Word problems','Boss: Frosty review'];
 const NODES=[[2,18],[6,19],[10,17],[9,13],[4,11],[8,7],[12,8],[16,12],[19,10],[22,6]];
 const PTS=NODES.map(([c,r])=>[c*40+20,r*40+20]);
 const S={opened:new Set(),petsSeen:new Set(),track:'math',title:'',lid:null,fin:new Set(),testAll:true,look:{eyes:'teal',hair:'none',body:'shadow'},best:4,seenLooks:new Set(),done:4,owned:new Set([0,1,2,3,10]),eq:{sword:3,helmet:1,chest:2,shield:10},streak:4,gems:85,right:37,lg:0,last:null,days:3,preview:null,q:0,first:0,cur:null,qs:[],locked:false,newItem:null,moveFrom:null};
@@ -310,32 +310,44 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  const g=document.getElementById('go');if(g)g.onclick=startLesson;
  if(S.moveFrom!=null){const [tx,ty]=PTS[Math.min(9,ld)];S.moveFrom=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('noxMap');if(e)e.style.transform=`translate(${tx-40}px,${ty+18}px)`}))}}
 
-function mk2(l){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,ans,txt,hint,ask=false;
- if(l<=15){b=[3,4,6,7,9][l-11];a=r(2,9);ans=a*b;txt=`${a} × ${b}`;hint=`${a} groups of ${b}. Count by ${b}s!`}
- else if(l<=17){b=l===16?3:5;ans=r(2,10);a=ans*b;txt=`${a} ÷ ${b}`;hint=`Share ${a} into ${b} equal piles.`}
- else if(l<=20){a=r(2,9);b=r(2,9);ans=a*b;txt=`${a} × ${b}`;hint=`Think of ${a} groups of ${b}.`}
- else if(l===21){a=r(12,60);b=r(11,39);ans=a+b;txt=`${a} + ${b}`;hint=`Add the tens, then add the ones.`}
- else if(l===22){a=r(40,99);b=r(11,a-5);ans=a-b;txt=`${a} − ${b}`;hint=`Take away the tens, then the ones.`}
- else if(l===23){a=r(11,99);ans=Math.floor(a/10);txt=`How many tens are in ${a}?`;ask=true;hint=`The tens digit is the first digit of ${a}.`}
- else if(l===24){a=r(11,94);ans=Math.round(a/10)*10;txt=`Round ${a} to the nearest 10`;ask=true;hint=`Ones of 5 or more round up.`}
- else if(l===25){a=r(2,9);b=r(2,9);const c=r(2,9);ans=a+b+c;txt=`${a} + ${b} + ${c}`;hint=`Add two numbers first, then the third.`}
- else if(l===26){a=r(6,25);ans=a*2;txt=`Double ${a}`;ask=true;hint=`Double means add it to itself: ${a} + ${a}.`}
- else if(l===27){a=r(3,25)*2;ans=a/2;txt=`Half of ${a}`;ask=true;hint=`Split ${a} into 2 equal parts.`}
- else{a=r(20,80);b=r(5,19);const p=Math.random()<.5;ans=p?a+b:a-b;txt=`${a} ${p?'+':'−'} ${b}`;hint=p?'Add the ones, then the tens.':'Take away the ones, then the tens.'}
- const o=new Set([ans]);for(const dd of [10,-1,1,-10,2,5])if(o.size<4&&ans+dd>=0)o.add(ans+dd);
- return {txt,ans,hint,ask,groups:null,opts:[...o].sort(()=>rnd()-.5)}}
-function mk(l){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,ans,txt,hint,groups=null;
- if(l>10){const X=mk2(l);if(X)return X}
- if(l===5||l===9||l===10){a=r(2,9);ans=a*8;txt=`${a} × 8`;hint=`${a} × 8 means ${a} groups of 8. Count by 8s!`;groups=a}
- else if(l===6){b=r(2,10);a=b*2;ans=b;txt=`${a} ÷ 2`;hint=`Share ${a} into 2 equal piles. How many in each?`}
- else if(l===7){a=r(2,10)*2;ans=a/2;txt=`½ of ${a}`;hint=`Half means 2 equal parts. ${a} ÷ 2 = ?`}
- else{a=r(5,15);b=r(3,9);ans=a+b;txt=`${a} + ${b}`;hint=`Start at ${a} and count up ${b}.`}
- const o=new Set([ans]);for(const d of [8,-1,1,-8,2,10])if(o.size<4&&ans+d>0)o.add(ans+d);
- const opts=[...o].sort(()=>rnd()-.5);return {txt,ans,hint,groups,opts}}
+function mk(l){const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));let a,b,ans,txt,hint,ask=false,dots=null,opts=null;
+ const add=(x,y,z)=>{a=r(Math.max(1,x),Math.min(y,z-1));b=r(1,z-a);ans=a+b;txt=`${a} + ${b}`;hint=`Start at ${a} and count up ${b}.`;dots=[a,b]};
+ const sub=(x,y)=>{a=r(Math.max(2,x),y);b=r(1,a-1);ans=a-b;txt=`${a} − ${b}`;hint=`Start with ${a} and take away ${b}. Count what is left.`;dots=[a]};
+ const next=(n,st)=>{a=r(1,n-3*st);a-=a%st;if(a<st)a=st;ans=a+2*st;txt=`What comes next? ${a}, ${a+st}, __`;ask=true;hint=`Count by ${st}s: ${a}, ${a+st}, then add ${st} more.`};
+ const story=()=>{const N=['Landon','Mia','Leo','Ava','Sam'][r(0,4)],T=['apples','shells','blocks','stickers','cookies'][r(0,4)];a=r(2,9);b=r(1,9);
+  if(Math.random()<.5){ans=a+b;txt=`${N} has ${a} ${T} and gets ${b} more. How many now?`;hint=`${a} + ${b}. Start at ${a} and count up ${b}.`}
+  else{a=a+b;ans=a-b;txt=`${N} has ${a} ${T} and gives away ${b}. How many are left?`;hint=`${a} − ${b}. Take away ${b} from ${a}.`}ask=true};
+ const cmp=(x,y)=>{a=r(x,y);do{b=r(x,y)}while(b===a);ans=Math.max(a,b);txt=`Which is more: ${a} or ${b}?`;ask=true;hint=`The bigger number is further along when you count.`;opts=[a,b]};
+ const pv=(top)=>{const t=r(1,top),o=r(0,9);a=t*10+o;if(Math.random()<.5){ans=t;txt=`How many tens are in ${a}?`;hint=`${a} is ${t} tens and ${o} ones.`}else{ans=o;txt=`How many ones are in ${a}?`;hint=`${a} is ${t} tens and ${o} ones.`}ask=true};
+ switch(l){
+  case 1:a=r(1,17);ans=a+1;txt=`What number comes after ${a}?`;ask=true;hint=`Count: ${a}, then the next number.`;break;
+  case 2:add(0,5,5);break; case 3:add(1,9,10);break; case 4:sub(1,5);break;
+  case 5:next(20,2);break; case 6:sub(3,10);break; case 7:cmp(1,10);break;
+  case 8:a=r(1,9);ans=10-a;txt=`${a} + __ = 10`;ask=true;hint=`Count up from ${a} to 10 on your fingers.`;dots=[a];break;
+  case 9:a=r(1,5);ans=a*2;txt=`${a} + ${a}`;hint=`A double is the same number twice. Count ${a} and ${a} more.`;dots=[a,a];break;
+  case 10:[()=>add(1,9,10),()=>sub(2,10),()=>cmp(1,10)][r(0,2)]();break;
+  case 11:a=r(10,48);ans=a+1;txt=`What number comes after ${a}?`;ask=true;hint=`Count: ${a}, then the next number.`;break;
+  case 12:a=r(5,48);ans=a+1;txt=`What number comes right after ${a}?`;ask=true;hint=`Add 1 to ${a}.`;break;
+  case 13:a=r(6,50);ans=a-1;txt=`What number comes right before ${a}?`;ask=true;hint=`Count back 1 from ${a}.`;break;
+  case 14:add(3,12,15);break; case 15:sub(6,15);break; case 16:pv(4);break;
+  case 17:a=r(1,4);b=r(1,4);{const c=r(1,4);ans=a+b+c;txt=`${a} + ${b} + ${c}`;hint=`Add ${a} + ${b} first, then add ${c}.`;dots=[a,b,c]}break;
+  case 18:add(5,15,20);break; case 19:sub(10,20);break;
+  case 20:[()=>add(3,12,15),()=>sub(6,15),()=>pv(4)][r(0,2)]();break;
+  case 21:next(50,5);break; case 22:next(100,10);break;
+  case 23:a=r(1,5)*10;b=r(1,4)*10;ans=a+b;txt=`${a} + ${b}`;hint=`${a/10} tens plus ${b/10} tens is ${(a+b)/10} tens.`;break;
+  case 24:pv(9);break;
+  case 25:a=r(1,6);b=r(1,4);ans=b;txt=`${a} + __ = ${a+b}`;ask=true;hint=`Count up from ${a} to ${a+b}. How many steps?`;dots=[a];break;
+  case 26:a=r(5,10);ans=a*2;txt=`${a} + ${a}`;hint=`Double ${a}: ${a} and ${a} more.`;break;
+  case 27:cmp(10,99);break;
+  case 28:Math.random()<.5?add(4,10,20):sub(8,20);break;
+  case 29:story();break;
+  default:[()=>add(5,15,20),()=>next(100,10),()=>pv(9),()=>story()][r(0,3)]()}
+ if(!opts){const o=new Set([ans]);for(const d of [1,-1,2,-2,10,3])if(o.size<4&&ans+d>=0)o.add(ans+d);opts=[...o]}
+ return {txt,ans,hint,ask,groups:null,dots,opts:opts.sort(()=>rnd()-.5)}}
 
-const VQ={video:true,txt:'In the video, what number do you add each time to count by 8s?',ans:8,opts:[2,8,10,5],hint:'Counting by 8s goes 8, 16, 24. Each jump adds the same number.',groups:null};
+const VQ={video:true,txt:'In the video, what number do you add each time to count by 2s?',ans:2,opts:[2,1,5,10],hint:'Counting by 2s goes 2, 4, 6, 8. Each jump adds the same number.',groups:null};
 function mkSet(l){const q=Array.from({length:5},()=>mk(l));if(l===5)q[0]={...VQ,seen:false};return q}
-function videoBox(Q){const V=Q.vid||{title:'Skip counting by 8s',q:'skip counting by 8 song for kids',frames:Array.from({length:10},(_,i)=>String((i+1)*8))},nums=V.frames.map(f=>`<b>${f}</b>`).join('');
+function videoBox(Q){const V=Q.vid||{title:'Skip counting by 2s',q:'skip counting by 2 song for kids',frames:Array.from({length:10},(_,i)=>String((i+1)*2))},nums=V.frames.map(f=>`<b>${f}</b>`).join('');
  if(Q.seen)return `<div class="vq disp">${Q.txt}</div><div style="text-align:center;margin-bottom:12px"><button class="btn alt" id="rewatch" style="padding:8px 14px;font-size:15px">Watch again</button></div>`;
  return `<div class="vid">${HOSTED&&V.id?`<div class="vscreen yt"><iframe id="ytf" src="https://www.youtube-nocookie.com/embed/${V.id}?enablejsapi=1&rel=0&playsinline=1&modestbranding=1&origin=${encodeURIComponent(location.origin)}" title="${V.title}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vscreen" id="vs"><div class="nums ${V.frames.length>6?'':'txt'}">${nums}</div><button class="play" id="play" aria-label="Play video"></button></div>`}<div class="vbar2"><div class="vtrack"><i id="vp"></i>${CK.map((c,k)=>`<span class="ck ${(Q.paid||[]).includes(k)?'got':''}" id="ck${k}" style="left:${c}%">${pix('emerald')}</span>`).join('')}<span class="vhead" id="vhead"><svg viewBox="-26 -160 52 52">${nox({},'happy')}</svg></span></div><div class="vlbl">Keep watching: EM earns ${CKG} emeralds at each emerald on the bar</div></div>
  <div class="vmeta"><span>Video: ${V.title}${V.chan?' · '+V.chan:''}</span>${V.id?`<a href="https://www.youtube.com/watch?v=${V.id}" target="_blank" rel="noopener">Open on YouTube</a>`:`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(V.q)}" target="_blank" rel="noopener">Find one on YouTube</a>`}</div></div>
@@ -384,7 +396,7 @@ function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Le
    document.getElementById('nsh').outerHTML=saving();document.getElementById('lgc').textContent=S.lg;say.textContent='Yes! Emeralds for EM!';ln.innerHTML=nox(S.eq,'happy');stats();
    setTimeout(()=>{S.q++;if(S.q<S.qs.length)lessonView();else finish()},bonus?1800:1100)}
   else{if(!missed)S.streak=0;stats();missed=true;b.className='no';b.disabled=true;fb.className='fb no';fb.textContent='Not quite. '+Q.hint;say.textContent='Hmm, let’s try again.';ln.innerHTML=nox(S.eq,'sad');
-   if(Q.groups)document.getElementById('dots').innerHTML=Array.from({length:Q.groups},()=>`<div class="grp">${'<b></b>'.repeat(8)}</div>`).join('')}};
+   if(Q.dots)document.getElementById('dots').innerHTML=Q.dots.filter(n=>n>0&&n<=20).map(n=>`<div class="grp">${'<b></b>'.repeat(n)}</div>`).join('<b style="align-self:center;font-weight:800;color:#7a5cff">+</b>')}};
  app.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>pick(b,Q.opts[+b.dataset.i]));if(Q.code)codeWire(Q,pick)}
 
 function target(){return ITEMS.map((it,k)=>({it,k})).filter(o=>!o.it.award&&!S.owned.has(o.k)).sort((a,b)=>a.it.p-b.it.p)[0]}
@@ -599,8 +611,11 @@ function kidsView(msg){const names=Object.keys(KIDS);
   saveKids();loadSnap(JSON.parse(JSON.stringify(FRESH)));S.kid=n;newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));saveKids();stats();location.hash='map';route()}}
 
 const SUBJ={math:{n:'Math',ic:'emerald',col:'#7a5cff'},sci:{n:'Science',ic:'flask',col:'#1f8fc0'},mc:{n:'Minecraft',ic:'pick',col:'#3a8f3c'},read:{n:'Reading',ic:'book',col:'#d9534f'},hist:{n:'Culture & History',ic:'globe',col:'#c77a1a'}};
-function stopSubject(i){if(i===4)return 'math';let h=7;for(const c of (S.kid||'kid'))h=(h*31+c.charCodeAt(0))%2147483647;h=(h+i*7919)*16807%2147483647;
- return ['math','math','sci','mc','read','hist'][h%6]}
+function stopSubject(i){const k=Math.floor(i/5),key=(S.kid||'kid')+'|'+k;if(!SUBJ_CACHE[key]){let h=7;for(const c of key)h=(h*31+c.charCodeAt(0))%2147483647;
+  const o=['math','sci','read','mc','hist'];for(let j=o.length-1;j>0;j--){h=h*16807%2147483647;const x=h%(j+1);[o[j],o[x]]=[o[x],o[j]]}
+  if(k>0){const prev=stopSubject(k*5-1);if(o[0]===prev)o.push(o.shift())}SUBJ_CACHE[key]=o}
+ return SUBJ_CACHE[key][i%5]}
+const SUBJ_CACHE={};
 const READ=[['Which word rhymes with cat?',['hat','dog','sun','cup']],['What is the opposite of hot?',['cold','warm','wet','big']],['Which word is spelled right?',['friend','freind','frend','frinde']],
  ['How many syllables are in "banana"?',['3','2','1','4']],['What do you call more than one mouse?',['mice','mouses','mooses','meese']],['Which word is a naming word (noun)?',['apple','run','happy','quickly']],
  ['Which word means very big?',['huge','tiny','soft','slow']],['Which word rhymes with tree?',['bee','cat','box','hen']],['What is the opposite of up?',['down','over','in','top']],
