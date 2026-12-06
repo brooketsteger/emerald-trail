@@ -167,6 +167,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 @media(prefers-reduced-motion:reduce){.pulse,.wisp{animation:none}#noxMap{transition:none}}
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f6b"/><stop offset=".25" stop-color="#ffb02e"/><stop offset=".45" stop-color="#ffe14f"/><stop offset=".65" stop-color="#4fd67a"/><stop offset=".82" stop-color="#4fb3ff"/><stop offset="1" stop-color="#9a5cff"/></linearGradient></defs></svg>
 </head>
 <body>
 <header class="top">
@@ -174,29 +175,30 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v17. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v18. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
 {
-const T={wood:['#a4703c','#6d4522'],bronze:['#d8903f','#8a5320'],crystal:['#8fe3ff','#2f8fc0'],star:['#ffd54a','#c99700'],lava:['#ff6a00','#8a1f00'],dragon:['#ff3b6b','#7a0022'],phoenix:['#ff9a1f','#b23a00'],galaxy:['#7a5cff','#1b0f5c'],void:['#2a1f3e','#ff4fd8'],diamond:['#7ff0ff','#1fa3c0'],obsidian:['#3d2a6b','#b48cff']};
+const T={wood:['#a4703c','#6d4522'],bronze:['#d8903f','#8a5320'],crystal:['#8fe3ff','#2f8fc0'],star:['#ffd54a','#c99700'],lava:['#ff6a00','#8a1f00'],dragon:['#ff3b6b','#7a0022'],phoenix:['#ff9a1f','#b23a00'],galaxy:['#7a5cff','#1b0f5c'],void:['#2a1f3e','#ff4fd8'],diamond:['#7ff0ff','#1fa3c0'],obsidian:['#3d2a6b','#b48cff'],lavam:['#ff6a00','#8a1f00'],rainbow:['url(#rbw)','#5a2fb0']};
 const ITEMS=[
  {n:'Twig Sword',s:'sword',t:'wood'},{n:'Bark Helmet',s:'helmet',t:'wood'},{n:'Bronze Chestplate',s:'chest',t:'bronze'},
  {n:'Bronze Sword',s:'sword',t:'bronze'},{n:'Crystal Helmet',s:'helmet',t:'crystal'},{n:'Crystal Blade',s:'sword',t:'crystal'},
  {n:'Crystal Armor',s:'chest',t:'crystal'},{n:'Starlight Sword',s:'sword',t:'star'},{n:'Starlight Helmet',s:'helmet',t:'star'},{n:'Starlight Armor',s:'chest',t:'star'},
  {n:'Wood Buckler',s:'shield',t:'wood',streak:3},{n:'Bronze Shield',s:'shield',t:'bronze',streak:5},{n:'Crystal Shield',s:'shield',t:'crystal',streak:8},{n:'Starlight Shield',s:'shield',t:'star',streak:12},
  {n:'Dragon Blade',s:'sword',t:'dragon',rare:1},{n:'Phoenix Helmet',s:'helmet',t:'phoenix',rare:1},{n:'Galaxy Armor',s:'chest',t:'galaxy',rare:1},{n:'Void Shield',s:'shield',t:'void',rare:1},
- {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1}];
+ {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1},
+ {n:'Lava Mace',s:'sword',t:'lavam'},{n:'Rainbow Axe',s:'sword',t:'rainbow',rare:1},{n:'Rainbow Helmet',s:'helmet',t:'rainbow',rare:1},{n:'Rainbow Armor',s:'chest',t:'rainbow',rare:1},{n:'Rainbow Shield',s:'shield',t:'rainbow',rare:1}];
 const LESSONS=['Counting to 20','Adding within 5','Adding within 10','Taking away within 5','Skip counting by 2s','Taking away within 10','Which is more?','Making 10','Doubles to 10','Boss: Meadow review',
  'Counting to 50','Number after','Number before','Adding within 15','Taking away within 15','Tens and ones','Adding 3 numbers','Adding within 20','Taking away within 20','Boss: Desert review',
  'Counting by 5s','Counting by 10s','Adding tens','Tens and ones to 99','Missing numbers','Doubles to 20','Which is bigger to 100?','Adding and taking away','Word problems','Boss: Frosty review'];
 const NODES=[[2,18],[6,19],[10,17],[9,13],[4,11],[8,7],[12,8],[16,12],[19,10],[22,6]];
 const PTS=NODES.map(([c,r])=>[c*40+20,r*40+20]);
 const S={opened:new Set(),petsSeen:new Set(),track:'math',title:'',lid:null,fin:new Set(),testAll:true,look:{eyes:'teal',hair:'none',body:'shadow'},best:4,seenLooks:new Set(),done:4,owned:new Set([0,1,2,3,10]),eq:{sword:3,helmet:1,chest:2,shield:10},streak:4,gems:85,right:37,lg:0,last:null,days:3,preview:null,q:0,first:0,cur:null,qs:[],locked:false,newItem:null,moveFrom:null};
-const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800};ITEMS.forEach(it=>{it.p=P[it.t]});
+const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800,lavam:60,rainbow:2000};ITEMS.forEach(it=>{it.p=P[it.t]});
 const app=document.getElementById('app');
 
-function sword(t){const [f,d]=T[t];const leaf=t==='wood'?`<ellipse cx="5" cy="-38" rx="5" ry="2.5" fill="#6cc04a" transform="rotate(-30 5 -38)"/>`:'';
+function sword(t){const [f,d]=T[t];if(t==='lavam')return `<rect x="-2.5" y="-40" width="5" height="46" rx="2" fill="#3a2a1a"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M0,-66 L4,-58 L13,-60 L9,-51 L16,-46 L9,-41 L13,-32 L4,-34 L0,-26 L-4,-34 L-13,-32 L-9,-41 L-16,-46 L-9,-51 L-13,-60 L-4,-58Z" fill="${d}"/><circle cy="-46" r="11" fill="${f}" stroke="${d}" stroke-width="1.5"/><circle cx="-3" cy="-49" r="3" fill="#ffd54a"/><circle cx="4" cy="-42" r="2" fill="#ffd54a"/>`;if(t==='rainbow')return `<rect x="-2.5" y="-62" width="5" height="68" rx="2" fill="#5a3a20"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M2,-60 Q22,-66 24,-46 Q22,-28 2,-34Z" fill="${f}" stroke="${d}" stroke-width="1.5"/><path d="M-2,-56 Q-12,-54 -12,-46 Q-12,-38 -2,-38Z" fill="${f}" stroke="${d}" stroke-width="1.2"/>`;const leaf=t==='wood'?`<ellipse cx="5" cy="-38" rx="5" ry="2.5" fill="#6cc04a" transform="rotate(-30 5 -38)"/>`:'';
  const blade=t==='wood'?`<path d="M-2.5,-4 Q-4,-30 -1.5,-58 L2,-58 Q0,-30 2.5,-4Z" fill="${f}" stroke="${d}" stroke-width="1.2"/>`:`<path d="M-3.5,-6 L-3.5,-54 L0,-64 L3.5,-54 L3.5,-6Z" fill="${f}" stroke="${d}" stroke-width="1.2"/><path d="M0,-8 L0,-60" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`;
  const sp=t==='star'?`<path d="M0,-70 l1.5,3 3,.4 -2.2,2 .6,3 -2.9,-1.5 -2.9,1.5 .6,-3 -2.2,-2 3,-.4z" fill="#fff"/>`:'';
  return blade+leaf+sp+`<rect x="-9" y="-8" width="18" height="4" rx="2" fill="${d}"/><rect x="-2" y="-5" width="4" height="11" rx="1.5" fill="#3a2a1a"/><circle cy="7.5" r="2.6" fill="${d}"/>`}
@@ -285,7 +287,7 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  const trees=[[1,16],[5,17],[13,17],[15,19],[21,16],[23,18],[0,13],[14,11],[18,18],[12,21],[21,21],[7,15],[23,13]].filter(([c,r])=>free(c,r)).map(([c,r])=>tree(c,r,w)).join('');
  const crys=[[2,10],[6,9],[11,6],[14,7],[13,14],[7,11]].filter(([c,r])=>free(c,r)).map(([c,r],i)=>crystal(c,r,i%2,w)).join('');
  const chests=CHESTS.map(a=>{const key=base+a,[c,r]=chestTile(a),st=chestState(key);return st==='open'?'':`<g class="chest ${st}" data-a="${key}">${st==='ready'?`<rect x="${c*TS-6}" y="${r*TS-6}" width="52" height="52" fill="#fff" class="pulse"/>`:''}${pix('chest').replace('<svg',`<svg x="${c*TS+2}" y="${r*TS+2}" width="36" height="36"`)}</g>`}).join('');
- const prize=w===2&&S.done<30?`<g>${pix('owl').replace('<svg',`<svg x="${17*TS}" y="${7*TS+2}" width="40" height="40"`)}</g>`:'';
+ const pp=PETS.find(x=>x.land===w),prize=pp&&!pp.ok()?`<g><title>${pp.n}: ${pp.req}</title><rect x="${20*TS-4}" y="${8*TS-4}" width="48" height="48" fill="#fff" opacity=".55"/>${pix(pp.id).replace('<svg',`<svg x="${20*TS}" y="${8*TS}" width="40" height="40"`)}</g>`:'';
  const road=pt.map(([c,r])=>tl(c,r,W.road[0])+`<rect x="${c*TS+4}" y="${r*TS+4}" width="32" height="32" fill="${W.road[1]}"/>`).join('');
  const nodes=PTS.map(([x,y],i)=>{const done=i<ld,cur=i===ld&&w===cw&&S.done<30;
   const fill=done?'#ffcc33':cur?'#fff':'#c9c4dc',st=done?'#c99700':cur?'#7a5cff':'#9d98b8';
@@ -410,12 +412,12 @@ function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  app.innerHTML=`<section class="card reward"><div class="disp" style="font-size:20px;color:#cfc6ff">${L.name||'Stop '+L.l} complete · ${L.first} of ${L.n||5} right on first try</div><h2>+${L.lg} emeralds!</h2>
  <svg class="big" viewBox="-130 -215 260 230">${rays}${nox(S.eq,'happy')}${pile}</svg>
  <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span><span>EM now has <b>${S.gems} ${GEM}</b></span></div>
- ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>Track complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
+ ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>${WORLDS[p.land].n} complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
  <div class="row"><button class="btn" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
  document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
  document.getElementById('shop').onclick=()=>{location.hash='store'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
 
-function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Swords'],['helmet','Helmets'],['chest','Armor'],['shield','Shields']];
+function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Weapons'],['helmet','Helmets'],['chest','Armor'],['shield','Shields']];
  app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">${GEM} ${S.gems} emeralds</div></aside>
  <section class="card"><h2 style="font-size:34px">Store</h2><p class="sub">Spend emeralds on gear, then tap it to put it on EM. Legendary gear comes from <a href="#awards">Awards</a>. Rare gear costs a lot, or drops rarely from treasure chests on the map.</p><button class="btn alt" id="testchest" style="margin-bottom:12px;font-size:15px;padding:8px 14px">Test: open a chest with a rare drop</button>
  <div id="msg" class="fb ${msg?msg[0]:''}" ${msg?'':'hidden'}>${msg?msg[1]:''}</div>
@@ -497,7 +499,7 @@ function newLooks(){const out=[];for(const g in LOOKS)for(const o of LOOKS[g].op
 function looksView(){newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));
  app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">Tap a look to try it</div></aside>
  <section class="card"><h2 style="font-size:34px">Looks</h2><p class="sub">Change how EM looks. New looks unlock as you finish lessons and get answers right. They're free, no emeralds needed.</p>
- <label class="test"><input type="checkbox" id="testAll" ${S.testAll?'checked':''}> Test mode: unlock every look and pet</label>
+ <label class="test"><input type="checkbox" id="testAll" ${S.testAll?'checked':''}> Test mode: unlock every look (pets still need their land finished)</label>
  ${Object.entries(LOOKS).map(([g,G])=>`<div class="slot"><h3>${G.label}</h3><div class="items">${G.opts.map(o=>{const open=lookOpen(o),on=S.look[g]===o.id,lk={...S.look,[g]:o.id};
   const face=`<svg viewBox="-31 -182 62 66">${nox({},'happy',lk)}</svg>`;
   return open?`<button class="it ${on?'eq':''}" data-g="${g}" data-id="${o.id}">${face}${o.n}<span>${on?'Wearing':'Tap to wear'}${S.testAll&&o.req?`<br><i>Goal: ${o.req}</i>`:''}</span></button>`:`<div class="it lock">${face}${o.n}<span>${o.req}</span></div>`}).join('')}</div></div>`).join('')}<div class="slot"><h3>Pets</h3><div class="items"><button class="it pt ${!S.eq.pet?'eq':''}" data-pet=""><svg viewBox="0 0 12 12"></svg>No pet<span>${!S.eq.pet?'Chosen':'Tap to choose'}</span></button>${PETS.map(p=>petOpen(p)?`<button class="it pt ${S.eq.pet===p.id?'eq':''}" data-pet="${p.id}">${pix(p.id)}${p.n}<span>${S.eq.pet===p.id?'Walking with EM':'Tap to choose'}${S.testAll?`<br><i>Goal: ${p.req}</i>`:''}</span></button>`:`<div class="it lock">${pix(p.id)}${p.n}<span>${p.req}</span></div>`).join('')}</div></div></section></div>`;
@@ -543,7 +545,7 @@ const TRACKS=[
 function startTrack(t,li,map){const T=TRACKS.find(x=>x.id===t),L=T.lessons[li];S.mapStop=!!map;S.track=t;S.lid=t+li;S.title=map?`Stop ${S.done+1}: ${L.title}`:L.title;S.q=0;S.first=0;S.lg=0;S.vg=0;
  S.qs=L.qs.map(q=>({...q,seen:false,prog:[],opts:q.opts?[...q.opts].sort(()=>rnd()-.5):null}));location.hash='lesson'}
 function lessonsView(){app.innerHTML=`<h2 style="font-size:clamp(30px,4vw,42px)">Choose a lesson</h2><p class="sub" style="margin-bottom:16px">Pick any lesson here, or follow the map where stops mix subjects. Every right answer earns emeralds for EM. Videos are real YouTube videos. Questions are written from each video's topic, so check them against the video.</p>
- <div class="tracks">${TRACKS.map(T=>`<div class="trk"><div class="th" style="background:${T.col}"><div class="ic">${pix(T.ic)}</div><div><h2>${T.n}</h2><small>${T.d}</small>${(()=>{const p=PETS.find(x=>x.track===T.id);return `<span class="prize"><i>${pix(p.id)}</i>${S.eq.pet===p.id||p.ok()?'Pet won: ':'Finish the track to win '}${p.n}</span>`})()}</div></div><div class="tl">
+ <div class="tracks">${TRACKS.map(T=>`<div class="trk"><div class="th" style="background:${T.col}"><div class="ic">${pix(T.ic)}</div><div><h2>${T.n}</h2><small>${T.d}</small></div></div><div class="tl">
  ${T.id==='math'?(S.done<30?`<button class="lsn" id="mgo"><span><b>Stop ${S.done+1}: ${stopTitle(S.done)}</b><span class="tag">${SUBJ[stopSubject(S.done)].n} · next stop on the map</span></span><span class="go">Start</span></button>`:'')+`<a class="lsn" href="#map"><span><b>Open the map</b><span class="tag">${S.done} of 30 stops done · ${WORLDS[curWorld()].n}</span></span><span class="go">Map</span></a>`
  :T.lessons.map((L,i)=>{const f=S.fin.has(T.id+i);return `<button class="lsn ${f?'fin':''}" data-t="${T.id}" data-l="${i}"><span><b>${L.title}</b><span class="tag">${L.tag}</span></span><span class="go">${f?'Done ✓':'Start'}</span></button>`}).join('')}</div></div>`).join('')}</div>`;
  const m=document.getElementById('mgo');if(m)m.onclick=startLesson;
@@ -564,11 +566,10 @@ function codeWire(Q,pick){const g=Q.grid,cem=document.getElementById('cem'),cp=d
    p=n;place(p);if(b)b.classList.add('on');i++},420)}}
 
 const PETS=[
- {id:'owl',n:'Hoot the owl',track:'math',req:'Finish all 3 Math Quest worlds',ok:()=>S.done>=30},
- {id:'bee',n:'Buzzy the bee',track:'sci',req:'Finish every Science Videos lesson',ok:()=>[0,1,2].every(i=>S.fin.has('sci'+i))},
- {id:'cube',n:'Bloop the cube',track:'mc',req:'Finish every Minecraft Club lesson',ok:()=>[0,1].every(i=>S.fin.has('mc'+i))},
- {id:'parrot',n:'Pip the parrot',track:'hist',req:'Finish every Culture & History lesson',ok:()=>[0,1].every(i=>S.fin.has('hist'+i))}];
-const petOpen=p=>S.testAll||p.ok();
+ {id:'bee',n:'Buzzy the bee',land:0,req:'Reach the end of Mossy Meadow',ok:()=>S.done>=10},
+ {id:'parrot',n:'Pip the parrot',land:1,req:'Reach the end of Sunny Desert',ok:()=>S.done>=20},
+ {id:'owl',n:'Hoot the owl',land:2,req:'Reach the end of Frosty Peaks',ok:()=>S.done>=30}];
+const petOpen=p=>p.ok();
 function petSvg(id){return pix(id).replace('<svg','<svg x="30" y="-30" width="28" height="28"')}
 function newPet(){const p=PETS.find(p=>p.ok()&&!S.petsSeen.has(p.id));if(p)S.petsSeen.add(p.id);return p}
 const CHESTS=[2,4,7];
