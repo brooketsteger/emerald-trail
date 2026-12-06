@@ -106,7 +106,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .cprog{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;background:#f1eeff;border-radius:6px;padding:6px;margin-bottom:10px;align-items:center}
 .cprog b{width:34px;height:34px;display:grid;place-items:center;background:#fff;border:2px solid #c7c2e6;border-radius:4px;font-size:20px}.cprog b.on{background:#2ee07a;border-color:#14a050}.cprog b.bad{background:#ff5d5d;color:#fff}.cprog span{color:var(--muted);font-weight:700;padding:0 6px}
 .cmds{display:flex;flex-wrap:wrap;gap:8px}.cmds button[data-cmd]{font:800 17px Nunito,sans-serif;padding:10px 14px;border-radius:6px;border:3px solid #e3e0f5;background:#fff;color:var(--ink);box-shadow:0 4px 0 #e3e0f5}
-.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .trk{background:#fff;border-radius:6px;box-shadow:0 4px 0 #d5e2f2;overflow:hidden}
 .th{padding:16px;color:#fff;display:flex;gap:12px;align-items:center;min-height:110px}.th .ic{width:60px;height:60px;flex:none;background:rgba(0,0,0,.22);padding:7px;border-radius:4px}.th .ic svg{width:100%;height:100%}.th h2{font-size:26px}.th small{font-weight:700;font-size:14px;display:block;margin-top:4px}
 .tl{padding:12px;display:grid;gap:10px}
@@ -144,6 +144,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .kid.add{border-style:dashed;justify-content:center}.kid .plus{width:70px;height:70px;border-radius:6px;background:#f1eeff;display:grid;place-items:center;font:800 44px 'Baloo 2';color:#7a5cff}
 .kid input{font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid #c7c2e6;border-radius:6px;width:100%}.kid .err{color:#8a1f1f;min-height:18px}
 @media(max-width:600px){.wt b{font-size:14px}.wt{padding:6px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:860px;margin:10px auto 0;font-size:14px;font-weight:700;color:var(--muted);align-items:center}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:20px;height:20px}.legend i svg{width:100%;height:100%;display:block}
 .newlook{margin:12px auto 0;max-width:36em;background:#ffcc33;color:#2a1f5c;padding:10px 14px;border-radius:6px}.newlook a{color:#2a1f5c;font-weight:800}
 .gem{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em}.gem svg{width:100%;height:100%;display:block}
 .sav{display:flex;gap:10px;align-items:center;margin-top:12px;background:rgba(255,255,255,.1);padding:10px;border-radius:12px;width:100%}
@@ -173,7 +174,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v14. Ages 6 to 9 (confirmed). Subject is still a guess: math. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v15. Ages 6 to 9 (confirmed). Subject is still a guess: math. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -289,10 +290,10 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  const nodes=PTS.map(([x,y],i)=>{const done=i<ld,cur=i===ld&&w===cw&&S.done<30;
   const fill=done?'#ffcc33':cur?'#fff':'#c9c4dc',st=done?'#c99700':cur?'#7a5cff':'#9d98b8';
   return `<g class="node" data-i="${i}">${cur?`<rect x="${x-30}" y="${y-30}" width="60" height="60" fill="#fff" class="pulse"/>`:''}<rect x="${x-22}" y="${y-22}" width="44" height="44" rx="4" fill="${fill}" stroke="${st}" stroke-width="5"/>
-  <text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${base+i+1>9?19:22}" fill="${done?'#6b4b00':cur?'#2a1f5c':'#7d7898'}">${done?'★':base+i+1}</text></g>`}).join('');
+  ${done?'':pix(SUBJ[stopSubject(base+i)].ic).replace('<svg',`<svg x="${x+10}" y="${y-34}" width="22" height="22"`)}<text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${base+i+1>9?19:22}" fill="${done?'#6b4b00':cur?'#2a1f5c':'#7d7898'}">${done?'★':base+i+1}</text></g>`}).join('');
  const [nx,ny]=PTS[at],i=S.done,end=[castle,pyramid,house][w]();
  const tabs=`<div class="wtabs">${WORLDS.map((X,k)=>{const n=Math.max(0,Math.min(10,S.done-k*10)),lock=k>cw;return `<button class="wt ${k===w?'on':''} ${lock?'lk':''}" data-w="${k}"><b>${X.n}</b><span>${lock?'Locked':n===10?'Complete ✓':n+' of 10'}</span></button>`}).join('')}</div>`;
- let card;if(w===cw&&i<30)card=`<div class="next"><div style="width:52px;flex:none">${pix('emerald')}</div><div><small>${W.n} · Lesson ${i+1} of 30</small><h3>${LESSONS[i]}</h3></div><button class="btn" id="go">Start</button></div>`;
+ let card;if(w===cw&&i<30)card=`<div class="next"><div style="width:52px;flex:none">${pix(SUBJ[stopSubject(i)].ic)}</div><div><small>${SUBJ[stopSubject(i)].n} · ${W.n} · Stop ${i+1} of 30</small><h3>${stopTitle(i)}</h3></div><button class="btn" id="go">Start</button></div>`;
  else if(i>=30&&w===2)card=`<div class="next"><h3>${esc(S.kid||'You')} made it home! All 30 lessons done.</h3></div>`;
  else if(w<cw)card=`<div class="next"><h3>${W.n} complete ✓</h3></div>`;
  else card=`<div class="next"><h3>Locked. Finish ${WORLDS[w-1].n} to open ${W.n}.</h3></div>`;
@@ -302,7 +303,7 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  ${label(16,20*TS+10,W.labels[0])}${label(10*TS+16,14*TS+4,W.labels[1])}${w<2?label(14*TS,2*TS+20,W.labels[2]):''}
  ${chests}${prize}${nodes}
  ${w===cw?`<g id="noxMap" style="transform:translate(${nx-40}px,${ny+18}px)"><g transform="scale(.5)">${nox(S.eq,'happy')}</g></g>`:''}
- </svg>${card}</div>`;
+ </svg>${card}</div><div class="legend">${Object.values(SUBJ).map(x=>`<span><i>${pix(x.ic)}</i>${x.n}</span>`).join('')}<span>Stops mix subjects at random for each kid.</span></div>`;
  app.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{S.view=+b.dataset.w;S.moveFrom=null;mapView()});
  app.querySelectorAll('.node').forEach(n=>n.onclick=()=>{if(w===cw&&+n.dataset.i===ld)startLesson()});
  app.querySelectorAll('.chest.ready').forEach(c=>c.onclick=()=>openChest(+c.dataset.a));
@@ -355,7 +356,10 @@ function playVid(){const pb=document.getElementById('play');if(pb)pb.hidden=true
  const iv=setInterval(()=>{if(!document.getElementById('vp')){clearInterval(iv);return}t++;const pct=t*5;award(Q,pct);
   nums.forEach((x,j)=>{if(j<Math.ceil(pct/100*nums.length))x.classList.add('on')});
   if(t>=20){clearInterval(iv);doneWatching(Q)}},300)}
-function startLesson(){if(S.done>=30)return;S.cur=S.done+1;S.track='math';S.title=`Lesson ${S.cur}: ${LESSONS[S.cur-1]}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=mkSet(S.cur);location.hash='lesson'}
+function startLesson(){if(S.done>=30)return;const sj=stopSubject(S.done);S.mapStop=true;
+ if(TRACKS.some(x=>x.id===sj&&x.lessons)){const T=TRACKS.find(x=>x.id===sj);startTrack(sj,subjCount(sj,S.done)%T.lessons.length,true);return}
+ if(sj==='read'){S.cur=S.done+1;S.track='read';S.lid=null;S.title=`Stop ${S.cur}: Word fun`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=readSet();location.hash='lesson';return}
+ S.cur=S.done+1;S.lid=null;S.track='math';S.title=`Stop ${S.cur}: ${LESSONS[S.cur-1]}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=mkSet(S.cur);location.hash='lesson'}
 function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Lesson ${S.cur}: ${LESSONS[S.cur-1]}`;S.qs=mkSet(S.cur)}
  const Q=S.qs[S.q],it=ITEMS[S.cur-1];
  const pips=S.qs.map((_,k)=>`<i class="${k<S.q?'d':k===S.q?'c':''}"></i>`).join('');
@@ -376,12 +380,12 @@ function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Le
 function target(){return ITEMS.map((it,k)=>({it,k})).filter(o=>!o.it.award&&!S.owned.has(o.k)).sort((a,b)=>a.it.p-b.it.p)[0]}
 function saving(){const t=target();if(!t)return '<div id="nsh">EM owns everything in the Store!</div>';const pct=Math.min(100,S.gems/t.it.p*100);
  return `<div id="nsh" class="sav"><div style="width:44px;flex:none">${icon(t.k)}</div><div style="flex:1;text-align:left"><b>Saving for the ${t.it.n}</b><div class="sbar"><i style="width:${pct}%"></i></div><small>${Math.min(S.gems,t.it.p)} of ${t.it.p} emeralds${S.gems>=t.it.p?' · Ready to buy!':''}</small></div></div>`}
-function finish(){S.gems+=5;S.lg+=5;if(S.track==='math'){S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.fin.add(S.lid);S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();location.hash='reward'}
+function finish(){S.gems+=5;S.lg+=5;if(S.lid)S.fin.add(S.lid);if(S.mapStop){S.mapStop=false;S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();location.hash='reward'}
 function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  const rays=Array.from({length:12},(_,k)=>`<path d="M0,-80 L-9,-280 L9,-280Z" fill="#ffcc33" opacity=".18" transform="rotate(${k*30} 0 -80)"/>`).join('');
  const spots=[[-80,-6],[-50,-2],[50,-2],[80,-6],[-66,-30],[66,-30],[-95,-40],[95,-40]];
  const pile=spots.map(([x,y])=>pix('emerald').replace('<svg',`<svg x="${x-14}" y="${y-14}" width="28" height="28"`)).join('');
- app.innerHTML=`<section class="card reward"><div class="disp" style="font-size:20px;color:#cfc6ff">${L.name||'Lesson '+L.l} complete · ${L.first} of ${L.n||5} right on first try</div><h2>+${L.lg} emeralds!</h2>
+ app.innerHTML=`<section class="card reward"><div class="disp" style="font-size:20px;color:#cfc6ff">${L.name||'Stop '+L.l} complete · ${L.first} of ${L.n||5} right on first try</div><h2>+${L.lg} emeralds!</h2>
  <svg class="big" viewBox="-130 -215 260 230">${rays}${nox(S.eq,'happy')}${pile}</svg>
  <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span><span>EM now has <b>${S.gems} ${GEM}</b></span></div>
  ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>Track complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
@@ -411,7 +415,7 @@ function confirmBuy(k){const it=ITEMS[k],ov=document.createElement('div');ov.cla
  ov.querySelector('#no').onclick=close;ov.querySelector('#yes').focus();
  ov.querySelector('#yes').onclick=()=>{close();S.gems-=it.p;S.owned.add(k);S.eq[it.s]=k;stats();storeView(['ok',`Bought the ${it.n} for ${it.p} emeralds! EM is wearing it now.`])}}
 
-function stats(){document.getElementById('stStars').innerHTML=GEM+' '+S.gems;document.getElementById('stStreak').textContent='Streak '+S.streak;document.getElementById('stLv').textContent=S.done>=30?'All done':'Lesson '+(S.done+1);document.getElementById('stKid').textContent=S.kid?S.kid+' ▾':'Pick a kid';saveKids();
+function stats(){document.getElementById('stStars').innerHTML=GEM+' '+S.gems;document.getElementById('stStreak').textContent='Streak '+S.streak;document.getElementById('stLv').textContent=S.done>=30?'All done':'Stop '+(S.done+1);document.getElementById('stKid').textContent=S.kid?S.kid+' ▾':'Pick a kid';saveKids();
  document.getElementById('logoNox').innerHTML=nox(S.eq,'happy')}
 const PX={
  lava:{art:['..........kk','.........kbk','........kbak','.......kbak.','......kbak..','.....kbak...','..k.kbak....','..kkbak.....','...kck......','..kckkk.....','.kck..k.....','.kk.........'],pal:{k:'#3a0d00',a:'#ff6a00',b:'#ffd23f',c:'#7a4a22'}},
@@ -423,6 +427,9 @@ const PX={
  owl:{art:['..k......k..','.kak....kak.','.kaakkkkaak.','kaaaaaaaaaak','kawwkaakwwak','kawpkaakpwak','kaaaaooaaaak','kabbbaabbbak','kabbbbbbbbak','.kabbbbbbak.','..kaaaaaak..','...oo..oo...'],pal:{k:'#2a1f5c',a:'#9a7cff',w:'#ffffff',p:'#2a1f5c',o:'#ffb02e',b:'#d9ccff'}},
  bee:{art:['....k..k....','.....kk.....','.ww.kyyk.ww.','wwwkyyyykwww','wwkyyyyyykww','.kykyyyykyk.','.kkkkkkkkkk.','.kyyyyyyyyk.','.kkkkkkkkkk.','..kyyyyyyk..','...kkkkkk...','.....kk.....'],pal:{k:'#1d1640',y:'#ffd23f',w:'#dff4ff'}},
  cube:{art:['............','.kkkkkkkkkk.','.kaaaaaaaak.','.kabaaaaaak.','.kaaaaaaaak.','.kawkaawkak.','.kawkaawkak.','.kaaaaaaaak.','.kaaakkaaak.','.kaaaaaaaak.','.kkkkkkkkkk.','............'],pal:{k:'#3a0d5c',a:'#c06cff',b:'#f0d4ff',w:'#ffffff'}},
+ book:{art:['............','.kkkkkkkkkk.','kaaaakkbbbbk','kawwakkbwwbk','kaaaakkbbbbk','kawwakkbwwbk','kaaaakkbbbbk','kawwakkbwwbk','kaaaakkbbbbk','kkkkkkkkkkkk','.kcccccccck.','............'],pal:{k:'#5a1414',a:'#d9534f',b:'#e8746f',w:'#ffe6e6',c:'#f3e7d0'}},
+ globe:{art:['....kkkk....','..kkaaaakk..','.kaagaaaaak.','.kagggaaaak.','kaaggaaaaaak','kaaaaagggaak','kaaaaagggaak','kaaaaaagaaak','.kaaaaaaaak.','.kaaaaaaaak.','..kkaaaakk..','....kkkk....'],pal:{k:'#5a3a0a',a:'#4fb0ff',g:'#3fbf5a'}},
+ parrot:{art:['....kkkk....','...krrrrk...','..krrwkrrk..','..krrrrrokk.','..krrrrrkok.','.kkrrrrrk...','kbbkrrrrk...','kbbbkyyrk...','.kbbkyyyk...','..kkkyyk....','.....kk.....','....k..k....'],pal:{k:'#2a0a0a',r:'#ff4d4d',w:'#ffffff',o:'#ffb02e',b:'#3f7bff',y:'#ffd23f'}},
  obsidian:{art:['.kkk....kkk.','kaabk..kbaak','kaaabkkbaaak','.kaaaaaaaak.','..kaabbaak..','..kaaccaak..','..kaaccaak..','..kaabbaak..','..kaaaaaak..','..kbbbbbbk..','..kaaaaaak..','..kkkkkkkk..'],pal:{k:'#0d0818',a:'#2b1d4a',b:'#b48cff',c:'#7a4cff'}}};
 function pix(t){const p=PX[t];let s='';p.art.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p.pal[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges">${s}</svg>`}
 const AWARDS=[
@@ -479,7 +486,7 @@ function looksView(){newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));
 const vq=(o)=>({video:true,...o});
 const ASK=(txt,opts,hint)=>({ask:true,txt,ans:opts[0],opts,hint});
 const TRACKS=[
- {id:'math',n:'Math Quest',d:'Follow the map. Questions with hints, plus a video step.',col:'#7a5cff',ic:'emerald'},
+ {id:'math',n:'Emerald Trail',d:'Follow the map. Stops mix math, science, Minecraft, reading, and culture and history.',col:'#7a5cff',ic:'emerald'},
  {id:'sci',n:'Science Videos',d:'Watch a real SciShow Kids video, then answer questions.',col:'#1f8fc0',ic:'flask',lessons:[
   {title:'Why do leaves change color?',tag:'Watch, then 3 questions',qs:[
    vq({vid:{id:'Xk4-6II8l5Q',title:'Why Do Leaves Change Colors in the Fall?',chan:'SciShow Kids',q:'scishow kids why do leaves change color',frames:['Leaves are green because of chlorophyll','Chlorophyll helps leaves make food from sunlight','In fall, the green fades away','Yellow and orange were hiding underneath']},txt:'What makes leaves green?',ans:'Chlorophyll',opts:['Chlorophyll','Paint','Rain','Dirt'],hint:'The video said leaves are green because of chlorophyll.'}),
@@ -501,12 +508,21 @@ const TRACKS=[
   {title:'Code EM to the emerald',tag:'Coding video, then 2 coding puzzles',qs:[
    vq({vid:{id:'mnqj551lwBU',title:'Minecraft Hour of Code',chan:'Microsoft MakeCode',q:'minecraft coding for kids',frames:['Code is a list of steps','The computer does each step in order','Each arrow moves EM one block','Test it, fix it, try again']},txt:'What does the computer do with your steps?',ans:'Does them in order',opts:['Does them in order','Mixes them up','Skips them','Does only one'],hint:'The video said the computer does each step in order.'}),
    {code:true,txt:'Code EM to the emerald',ans:'win',grid:{w:6,h:4,start:[0,3],goal:[3,3],walls:[]},hint:'Count the blocks between EM and the emerald, then try again.'},
-   {code:true,txt:'Go around the wall',ans:'win',grid:{w:6,h:4,start:[0,3],goal:[4,1],walls:[[2,3],[2,2]]},hint:'Grey blocks are walls. Try going up first.'}]}]}];
-function startTrack(t,li){const T=TRACKS.find(x=>x.id===t),L=T.lessons[li];S.track=t;S.lid=t+li;S.title=L.title;S.q=0;S.first=0;S.lg=0;S.vg=0;
+   {code:true,txt:'Go around the wall',ans:'win',grid:{w:6,h:4,start:[0,3],goal:[4,1],walls:[[2,3],[2,2]]},hint:'Grey blocks are walls. Try going up first.'}]}]},
+ {id:'hist',n:'Culture & History',d:'Short travel and history videos from kid channels, then questions.',col:'#c77a1a',ic:'globe',lessons:[
+  {title:'The pyramids of Egypt',tag:'Watch, then 3 questions',qs:[
+   vq({vid:{id:'Xtc0LQuA3z4',title:'The Pyramids of Egypt and the Giza Plateau',chan:'Free School',q:'freeschool pyramids of egypt',frames:['The pyramids are in Egypt','They were built long ago','They were tombs for kings called pharaohs','The Sphinx guards them']},txt:'What country are the pyramids in?',ans:'Egypt',opts:['Egypt','China','France','Mexico'],hint:'The video is about the pyramids of Egypt.'}),
+   ASK('Who were the pyramids built for?',['Kings called pharaohs','Farmers','Soldiers','Children'],'The pyramids were tombs for Egyptian kings, the pharaohs.'),
+   ASK('What big statue sits near the pyramids?',['The Sphinx','A dragon','A castle','A robot'],'The Great Sphinx is near the Giza pyramids.')]},
+  {title:'The Great Wall of China',tag:'Watch, then 3 questions',qs:[
+   vq({vid:{id:'9dIyk65vR-g',title:'The History of the Great Wall of China',chan:'Free School',q:'freeschool great wall of china',frames:['The Great Wall is in China','It is very, very long','It was built to keep out invaders','Many people helped build it']},txt:'What country is the Great Wall in?',ans:'China',opts:['China','Egypt','Brazil','Canada'],hint:'The video is about the Great Wall of China.'}),
+   ASK('Why was the wall built?',['To keep out invaders','To hold water','For a race','To grow food'],'It was built to protect China from invaders.'),
+   ASK('How long is the Great Wall?',['Very, very long','As long as a bus','As long as a house','One mile'],'It stretches for thousands of miles.')]}]}];
+function startTrack(t,li,map){const T=TRACKS.find(x=>x.id===t),L=T.lessons[li];S.mapStop=!!map;S.track=t;S.lid=t+li;S.title=map?`Stop ${S.done+1}: ${L.title}`:L.title;S.q=0;S.first=0;S.lg=0;S.vg=0;
  S.qs=L.qs.map(q=>({...q,seen:false,prog:[],opts:q.opts?[...q.opts].sort(()=>rnd()-.5):null}));location.hash='lesson'}
-function lessonsView(){app.innerHTML=`<h2 style="font-size:clamp(30px,4vw,42px)">Choose a lesson</h2><p class="sub" style="margin-bottom:16px">Three kinds of lessons. Every right answer earns emeralds for EM. Videos are real YouTube videos. Questions are written from each video's topic, so check them against the video.</p>
+function lessonsView(){app.innerHTML=`<h2 style="font-size:clamp(30px,4vw,42px)">Choose a lesson</h2><p class="sub" style="margin-bottom:16px">Pick any lesson here, or follow the map where stops mix subjects. Every right answer earns emeralds for EM. Videos are real YouTube videos. Questions are written from each video's topic, so check them against the video.</p>
  <div class="tracks">${TRACKS.map(T=>`<div class="trk"><div class="th" style="background:${T.col}"><div class="ic">${pix(T.ic)}</div><div><h2>${T.n}</h2><small>${T.d}</small>${(()=>{const p=PETS.find(x=>x.track===T.id);return `<span class="prize"><i>${pix(p.id)}</i>${S.eq.pet===p.id||p.ok()?'Pet won: ':'Finish the track to win '}${p.n}</span>`})()}</div></div><div class="tl">
- ${T.id==='math'?(S.done<30?`<button class="lsn" id="mgo"><span><b>Lesson ${S.done+1}: ${LESSONS[S.done]}</b><span class="tag">${S.done===4?'Video, then 4 questions':'5 questions with hints'}</span></span><span class="go">Start</span></button>`:'')+`<a class="lsn" href="#map"><span><b>Open the map</b><span class="tag">${S.done} of 30 lessons done · ${WORLDS[curWorld()].n}</span></span><span class="go">Map</span></a>`
+ ${T.id==='math'?(S.done<30?`<button class="lsn" id="mgo"><span><b>Stop ${S.done+1}: ${stopTitle(S.done)}</b><span class="tag">${SUBJ[stopSubject(S.done)].n} · next stop on the map</span></span><span class="go">Start</span></button>`:'')+`<a class="lsn" href="#map"><span><b>Open the map</b><span class="tag">${S.done} of 30 stops done · ${WORLDS[curWorld()].n}</span></span><span class="go">Map</span></a>`
  :T.lessons.map((L,i)=>{const f=S.fin.has(T.id+i);return `<button class="lsn ${f?'fin':''}" data-t="${T.id}" data-l="${i}"><span><b>${L.title}</b><span class="tag">${L.tag}</span></span><span class="go">${f?'Done ✓':'Start'}</span></button>`}).join('')}</div></div>`).join('')}</div>`;
  const m=document.getElementById('mgo');if(m)m.onclick=startLesson;
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startTrack(b.dataset.t,+b.dataset.l))}
@@ -528,7 +544,8 @@ function codeWire(Q,pick){const g=Q.grid,cem=document.getElementById('cem'),cp=d
 const PETS=[
  {id:'owl',n:'Hoot the owl',track:'math',req:'Finish all 3 Math Quest worlds',ok:()=>S.done>=30},
  {id:'bee',n:'Buzzy the bee',track:'sci',req:'Finish every Science Videos lesson',ok:()=>[0,1,2].every(i=>S.fin.has('sci'+i))},
- {id:'cube',n:'Bloop the cube',track:'mc',req:'Finish every Minecraft Club lesson',ok:()=>[0,1].every(i=>S.fin.has('mc'+i))}];
+ {id:'cube',n:'Bloop the cube',track:'mc',req:'Finish every Minecraft Club lesson',ok:()=>[0,1].every(i=>S.fin.has('mc'+i))},
+ {id:'parrot',n:'Pip the parrot',track:'hist',req:'Finish every Culture & History lesson',ok:()=>[0,1].every(i=>S.fin.has('hist'+i))}];
 const petOpen=p=>S.testAll||p.ok();
 function petSvg(id){return pix(id).replace('<svg','<svg x="30" y="-30" width="28" height="28"')}
 function newPet(){const p=PETS.find(p=>p.ok()&&!S.petsSeen.has(p.id));if(p)S.petsSeen.add(p.id);return p}
@@ -570,6 +587,17 @@ function kidsView(msg){const names=Object.keys(KIDS);
  document.getElementById('addkid').onsubmit=e=>{e.preventDefault();const n=document.getElementById('kidname').value.trim().replace(/\s+/g,' ');
   if(!n)return kidsView('Type a name first.');if(KIDS[n])return kidsView(`${esc(n)} already has a profile. Tap it to keep going.`);
   saveKids();loadSnap(JSON.parse(JSON.stringify(FRESH)));S.kid=n;newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));saveKids();stats();location.hash='map';route()}}
+
+const SUBJ={math:{n:'Math',ic:'emerald',col:'#7a5cff'},sci:{n:'Science',ic:'flask',col:'#1f8fc0'},mc:{n:'Minecraft',ic:'pick',col:'#3a8f3c'},read:{n:'Reading',ic:'book',col:'#d9534f'},hist:{n:'Culture & History',ic:'globe',col:'#c77a1a'}};
+function stopSubject(i){if(i===4)return 'math';let h=7;for(const c of (S.kid||'kid'))h=(h*31+c.charCodeAt(0))%2147483647;h=(h+i*7919)*16807%2147483647;
+ return ['math','math','sci','mc','read','hist'][h%6]}
+const READ=[['Which word rhymes with cat?',['hat','dog','sun','cup']],['What is the opposite of hot?',['cold','warm','wet','big']],['Which word is spelled right?',['friend','freind','frend','frinde']],
+ ['How many syllables are in "banana"?',['3','2','1','4']],['What do you call more than one mouse?',['mice','mouses','mooses','meese']],['Which word is a naming word (noun)?',['apple','run','happy','quickly']],
+ ['Which word means very big?',['huge','tiny','soft','slow']],['Which word rhymes with tree?',['bee','cat','box','hen']],['What is the opposite of up?',['down','over','in','top']],
+ ['What mark ends a question?',['?','.',',','!']],['Which word starts with the same sound as "ship"?',['shoe','sock','chip','hip']],['Which is a doing word (verb)?',['jump','blue','chair','soft']]];
+function readSet(){return [...READ].sort(()=>Math.random()-.5).slice(0,5).map(([t,o])=>({...ASK(t,o,`The answer is "${o[0]}". Read the question again and try once more.`),opts:[...o].sort(()=>rnd()-.5)}))}
+function subjCount(s,i){let n=0;for(let j=0;j<i;j++)if(stopSubject(j)===s)n++;return n}
+function stopTitle(i){const s=stopSubject(i);if(s==='math')return LESSONS[i];if(s==='read')return 'Word fun';const T=TRACKS.find(x=>x.id===s);return T.lessons[subjCount(s,i)%T.lessons.length].title}
 
 function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v===mapView?'map':h)));
