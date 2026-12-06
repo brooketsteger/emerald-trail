@@ -337,21 +337,31 @@ const VQ={video:true,txt:'In the video, what number do you add each time to coun
 function mkSet(l){const q=Array.from({length:5},()=>mk(l));if(l===5)q[0]={...VQ,seen:false};return q}
 function videoBox(Q){const V=Q.vid||{title:'Skip counting by 8s',q:'skip counting by 8 song for kids',frames:Array.from({length:10},(_,i)=>String((i+1)*8))},nums=V.frames.map(f=>`<b>${f}</b>`).join('');
  if(Q.seen)return `<div class="vq disp">${Q.txt}</div><div style="text-align:center;margin-bottom:12px"><button class="btn alt" id="rewatch" style="padding:8px 14px;font-size:15px">Watch again</button></div>`;
- return `<div class="vid">${YTOK&&V.id?`<div class="vscreen yt"><div id="ytp"></div></div>`:`<div class="vscreen" id="vs"><div class="nums ${V.frames.length>6?'':'txt'}">${nums}</div><button class="play" id="play" aria-label="Play video"></button></div>`}<div class="vbar2"><div class="vtrack"><i id="vp"></i>${CK.map((c,k)=>`<span class="ck ${(Q.paid||[]).includes(k)?'got':''}" id="ck${k}" style="left:${c}%">${pix('emerald')}</span>`).join('')}<span class="vhead" id="vhead"><svg viewBox="-26 -160 52 52">${nox({},'happy')}</svg></span></div><div class="vlbl">Keep watching: EM earns ${CKG} emeralds at each emerald on the bar</div></div>
+ return `<div class="vid">${HOSTED&&V.id?`<div class="vscreen yt"><iframe id="ytf" src="https://www.youtube-nocookie.com/embed/${V.id}?enablejsapi=1&rel=0&playsinline=1&modestbranding=1&origin=${encodeURIComponent(location.origin)}" title="${V.title}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="vscreen" id="vs"><div class="nums ${V.frames.length>6?'':'txt'}">${nums}</div><button class="play" id="play" aria-label="Play video"></button></div>`}<div class="vbar2"><div class="vtrack"><i id="vp"></i>${CK.map((c,k)=>`<span class="ck ${(Q.paid||[]).includes(k)?'got':''}" id="ck${k}" style="left:${c}%">${pix('emerald')}</span>`).join('')}<span class="vhead" id="vhead"><svg viewBox="-26 -160 52 52">${nox({},'happy')}</svg></span></div><div class="vlbl">Keep watching: EM earns ${CKG} emeralds at each emerald on the bar</div></div>
  <div class="vmeta"><span>Video: ${V.title}${V.chan?' · '+V.chan:''}</span>${V.id?`<a href="https://www.youtube.com/watch?v=${V.id}" target="_blank" rel="noopener">Open on YouTube</a>`:`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(V.q)}" target="_blank" rel="noopener">Find one on YouTube</a>`}</div></div>
- ${YTOK&&V.id?'':`<p style="margin:0;color:var(--muted);font-size:14px">${V.id?'This preview window blocks YouTube, so it shows a stand-in. The hosted version plays the real video here.':'No real video picked for this lesson yet. Press play to see how it works.'}</p>`}`}
-const CK=[33,66,100],CKG=3;let YTOK=false;
-window.onYouTubeIframeAPIReady=()=>{YTOK=true;if(location.hash==='#lesson'){const Q=S.qs[S.q];if(Q&&Q.video&&!Q.seen)lessonView()}};
-{const yt=document.createElement('script');yt.src='https://www.youtube.com/iframe_api';yt.onerror=()=>{};document.head.appendChild(yt)}
+ ${HOSTED&&V.id?`<p id="ytnote" style="margin:0;color:var(--muted);font-size:14px">Press play on the video. EM's bar fills as you watch, and the question comes after.</p><div style="text-align:center"><button class="btn alt" id="ytdone" hidden style="padding:8px 14px;font-size:15px">I finished the video</button></div>`:`<p style="margin:0;color:var(--muted);font-size:14px">${V.id?'This preview window blocks YouTube, so it shows a stand-in. The hosted version plays the real video here.':'No real video picked for this lesson yet. Press play to see how it works.'}</p>`}`}
+const CK=[33,66,100],CKG=3;const HOSTED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);let YT0=null;
 function award(Q,pct){const vp=document.getElementById('vp'),vh=document.getElementById('vhead');if(vp)vp.style.width=pct+'%';if(vh)vh.style.left=pct+'%';
  CK.forEach((c,k)=>{if(pct>=c&&!Q.paid.includes(k)){Q.paid.push(k);S.gems+=CKG;S.lg+=CKG;S.vg=(S.vg||0)+CKG;stats();const m=document.getElementById('ck'+k);if(m){m.classList.add('got');const f=document.createElement('span');f.className='pop';f.innerHTML='+'+CKG+' '+GEM;m.appendChild(f)}
   const l=document.getElementById('lgc');if(l)l.textContent=S.lg;const sy=document.getElementById('say');if(sy)sy.textContent='Emeralds for watching!'}})}
 function doneWatching(Q){setTimeout(()=>{if(S.qs[S.q]===Q&&!Q.seen){Q.seen=true;lessonView()}},800)}
-function startYT(Q){Q.paid=Q.paid||[];let watched=0,last=null,dur=0;const V=Q.vid;
- const pl=new YT.Player('ytp',{videoId:V.id,host:'https://www.youtube-nocookie.com',playerVars:{rel:0,playsinline:1,modestbranding:1},events:{onStateChange:e=>{if(e.data===0){award(Q,100);doneWatching(Q)}}}});
- const iv=setInterval(()=>{if(!document.getElementById('ytp')&&!document.querySelector('.vscreen.yt iframe')){clearInterval(iv);return}
-  if(!pl.getPlayerState||pl.getPlayerState()!==1)return;dur=pl.getDuration()||dur;const t=pl.getCurrentTime();
-  if(last!=null&&t>last&&t-last<2)watched+=t-last;last=t;if(dur){const pct=Math.min(100,watched/dur*100);award(Q,pct);if(pct>=97){clearInterval(iv);doneWatching(Q)}}},500)}
+function startYT(Q){Q.paid=Q.paid||[];if(YT0)YT0.stop();const f=document.getElementById('ytf');if(!f)return;
+ let watched=0,last=null,dur=0,heard=false,ended=false;
+ const send=o=>{try{f.contentWindow.postMessage(JSON.stringify(o),'*')}catch(e){}};
+ const hello=()=>{send({event:'listening',id:'ytf',channel:'widget'});send({event:'command',func:'addEventListener',args:['onStateChange'],id:'ytf',channel:'widget'})};
+ const fin=()=>{if(ended)return;ended=true;award(Q,100);stop();doneWatching(Q)};
+ const onMsg=e=>{if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}
+  if(!d||!d.event)return;heard=true;const info=d.info;
+  if(d.event==='onStateChange'&&info===0)return fin();
+  if(info&&typeof info==='object'){if(info.duration)dur=info.duration;if(info.playerState===0)return fin();
+   if(typeof info.currentTime==='number'){const t=info.currentTime;if(last!=null&&t>last&&t-last<2.5)watched+=t-last;last=t;
+    if(dur){const pct=Math.min(100,watched/dur*100);award(Q,pct);if(pct>=97)fin()}}}};
+ window.addEventListener('message',onMsg);f.addEventListener('load',hello);hello();
+ const iv=setInterval(()=>{if(!document.body.contains(f))return stop();if(!heard)hello()},700);
+ const tm=setTimeout(()=>{const b=document.getElementById('ytdone');if(b&&!heard){b.hidden=false;b.onclick=fin}},9000);
+ const later=setTimeout(()=>{const b=document.getElementById('ytdone');if(b){b.hidden=false;b.onclick=fin}},180000);
+ function stop(){clearInterval(iv);clearTimeout(tm);clearTimeout(later);window.removeEventListener('message',onMsg);if(YT0&&YT0.f===f)YT0=null}
+ YT0={stop,f}}
 function playVid(){const pb=document.getElementById('play');if(pb)pb.hidden=true;const Q=S.qs[S.q];Q.paid=Q.paid||[];const nums=[...document.querySelectorAll('#vs b')];let t=0;
  const iv=setInterval(()=>{if(!document.getElementById('vp')){clearInterval(iv);return}t++;const pct=t*5;award(Q,pct);
   nums.forEach((x,j)=>{if(j<Math.ceil(pct/100*nums.length))x.classList.add('on')});
@@ -367,7 +377,7 @@ function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Le
  <div class="pips">${pips}</div>${Q.video?videoBox(Q):Q.code?codeBox(Q):Q.ask?`<div class="vq disp">${Q.txt}</div>`:`<div class="q disp">${Q.txt} = ?</div>`}<div class="dots" id="dots"></div>
  <div class="ans ${Q.opts&&Q.opts.some(o=>String(o).length>4)?'txt':''}" ${(Q.video&&!Q.seen)||Q.code?'hidden':''}>${(Q.opts||[]).map((v,i)=>`<button data-i="${i}">${v}</button>`).join('')}</div><div class="fb" id="fb"></div></section>
  <aside class="card side"><div class="bubble" id="say">${Q.video&&!Q.seen?'Let\u2019s watch together!':Q.video?'What did the video say?':Q.code?'Tell me where to go!':'Help me earn emeralds!'}</div><svg viewBox="-60 -185 120 195" id="lnox">${nox(S.eq,'happy')}</svg><div style="width:100%"><div style="display:flex;align-items:center;gap:10px;justify-content:center"><b>${GEM} <span id="lgc">${S.lg}</span> earned this lesson</b></div>${saving()}</div></aside></div>`;
- S.locked=false;let missed=false;if(document.getElementById('ytp'))startYT(Q);const pb=document.getElementById('play');if(pb)pb.onclick=playVid;const rw=document.getElementById('rewatch');if(rw)rw.onclick=()=>{Q.seen=false;lessonView()};
+ S.locked=false;let missed=false;if(document.getElementById('ytf'))startYT(Q);const pb=document.getElementById('play');if(pb)pb.onclick=playVid;const rw=document.getElementById('rewatch');if(rw)rw.onclick=()=>{Q.seen=false;lessonView()};
  const pick=(b,v)=>{if(S.locked)return;const fb=document.getElementById('fb'),say=document.getElementById('say'),ln=document.getElementById('lnox');
   if(v===Q.ans){S.locked=true;b.className='ok';S.right++;const g=missed?4:10;let bonus=0;if(!missed){S.first++;S.streak++;S.best=Math.max(S.best,S.streak);if(S.streak%3===0)bonus=5}S.gems+=g+bonus;S.lg+=g+bonus;
    fb.className=bonus?'fb gold':'fb ok';fb.innerHTML=`${missed?'You got it!':'Correct!'} +${g} ${GEM}`+(bonus?`&nbsp;· ${S.streak} in a row! +${bonus} bonus ${GEM}`:'');
