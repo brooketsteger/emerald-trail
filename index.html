@@ -187,12 +187,12 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v20. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v21. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
 {
-const T={wood:['#a4703c','#6d4522'],bronze:['#d8903f','#8a5320'],crystal:['#8fe3ff','#2f8fc0'],star:['#ffd54a','#c99700'],lava:['#ff6a00','#8a1f00'],dragon:['#ff3b6b','#7a0022'],phoenix:['#ff9a1f','#b23a00'],galaxy:['#7a5cff','#1b0f5c'],void:['#2a1f3e','#ff4fd8'],diamond:['#7ff0ff','#1fa3c0'],obsidian:['#3d2a6b','#b48cff'],lavam:['#ff6a00','#8a1f00'],rainbow:['url(#rbw)','#5a2fb0']};
+const T={wood:['#a4703c','#6d4522'],bronze:['#d8903f','#8a5320'],crystal:['#8fe3ff','#2f8fc0'],star:['#ffd54a','#c99700'],lava:['#ff6a00','#8a1f00'],dragon:['#ff3b6b','#7a0022'],phoenix:['#ff9a1f','#b23a00'],galaxy:['#7a5cff','#1b0f5c'],void:['#2a1f3e','#ff4fd8'],diamond:['#7ff0ff','#1fa3c0'],obsidian:['#3d2a6b','#b48cff'],lavam:['#ff6a00','#8a1f00'],lavas:['#ff5a1f','#7a1500'],rainbow:['url(#rbw)','#5a2fb0']};
 const ITEMS=[
  {n:'Twig Sword',s:'sword',t:'wood'},{n:'Bark Helmet',s:'helmet',t:'wood'},{n:'Bronze Chestplate',s:'chest',t:'bronze'},
  {n:'Bronze Sword',s:'sword',t:'bronze'},{n:'Crystal Helmet',s:'helmet',t:'crystal'},{n:'Crystal Blade',s:'sword',t:'crystal'},
@@ -201,14 +201,15 @@ const ITEMS=[
  {n:'Dragon Blade',s:'sword',t:'dragon',rare:1},{n:'Phoenix Helmet',s:'helmet',t:'phoenix',rare:1},{n:'Galaxy Armor',s:'chest',t:'galaxy',rare:1},{n:'Void Shield',s:'shield',t:'void',rare:1},
  {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1},
  {n:'Lava Mace',s:'sword',t:'lavam'},{n:'Rainbow Axe',s:'sword',t:'rainbow',rare:1},{n:'Rainbow Helmet',s:'helmet',t:'rainbow',rare:1},{n:'Rainbow Armor',s:'chest',t:'rainbow',rare:1},{n:'Rainbow Shield',s:'shield',t:'rainbow',rare:1},
- {n:'Bronze Pet Armor',s:'petarmor',t:'bronze'},{n:'Crystal Pet Armor',s:'petarmor',t:'crystal'},{n:'Starlight Pet Armor',s:'petarmor',t:'star'},{n:'Rainbow Pet Armor',s:'petarmor',t:'rainbow',rare:1}];
+ {n:'Bronze Pet Armor',s:'petarmor',t:'bronze'},{n:'Crystal Pet Armor',s:'petarmor',t:'crystal'},{n:'Starlight Pet Armor',s:'petarmor',t:'star'},{n:'Rainbow Pet Armor',s:'petarmor',t:'rainbow',rare:1},
+ {n:'Lava Helmet',s:'helmet',t:'lavas'},{n:'Lava Armor',s:'chest',t:'lavas'},{n:'Lava Shield',s:'shield',t:'lavas'},{n:'Lava Pet Armor',s:'petarmor',t:'lavas'}];
 const LESSONS=['Counting to 20','Adding within 5','Adding within 10','Taking away within 5','Skip counting by 2s','Taking away within 10','Which is more?','Making 10','Doubles to 10','Boss: Meadow review',
  'Counting to 50','Number after','Number before','Adding within 15','Taking away within 15','Tens and ones','Adding 3 numbers','Adding within 20','Taking away within 20','Boss: Desert review',
  'Counting by 5s','Counting by 10s','Adding tens','Tens and ones to 99','Missing numbers','Doubles to 20','Which is bigger to 100?','Adding and taking away','Word problems','Boss: Frosty review'];
 const NODES=[[2,18],[6,19],[10,17],[9,13],[4,11],[8,7],[12,8],[16,12],[19,10],[22,6]];
 const PTS=NODES.map(([c,r])=>[c*40+20,r*40+20]);
 const S={opened:new Set(),petsSeen:new Set(),track:'math',title:'',lid:null,fin:new Set(),testAll:true,look:{eyes:'teal',hair:'none',body:'shadow'},best:4,seenLooks:new Set(),done:4,owned:new Set([0,1,2,3,10]),eq:{sword:3,helmet:1,chest:2,shield:10},streak:4,gems:85,right:37,lg:0,last:null,days:3,preview:null,q:0,first:0,cur:null,qs:[],locked:false,newItem:null,moveFrom:null};
-const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800,lavam:60,rainbow:2000};ITEMS.forEach(it=>{it.p=P[it.t]});
+const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800,lavam:60,lavas:150,rainbow:2000};ITEMS.forEach(it=>{it.p=P[it.t]});
 const app=document.getElementById('app');
 
 function sword(t){const [f,d]=T[t];if(t==='lavam')return `<rect x="-2.5" y="-40" width="5" height="46" rx="2" fill="#3a2a1a"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M0,-66 L4,-58 L13,-60 L9,-51 L16,-46 L9,-41 L13,-32 L4,-34 L0,-26 L-4,-34 L-13,-32 L-9,-41 L-16,-46 L-9,-51 L-13,-60 L-4,-58Z" fill="${d}"/><circle cy="-46" r="11" fill="${f}" stroke="${d}" stroke-width="1.5"/><circle cx="-3" cy="-49" r="3" fill="#ffd54a"/><circle cx="4" cy="-42" r="2" fill="#ffd54a"/>`;if(t==='rainbow')return `<rect x="-2.5" y="-62" width="5" height="68" rx="2" fill="#5a3a20"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M2,-60 Q22,-66 24,-46 Q22,-28 2,-34Z" fill="${f}" stroke="${d}" stroke-width="1.5"/><path d="M-2,-56 Q-12,-54 -12,-46 Q-12,-38 -2,-38Z" fill="${f}" stroke="${d}" stroke-width="1.2"/>`;const leaf=t==='wood'?`<ellipse cx="5" cy="-38" rx="5" ry="2.5" fill="#6cc04a" transform="rotate(-30 5 -38)"/>`:'';
@@ -219,15 +220,18 @@ function helmet(t){const [f,d]=T[t];let top='';
  if(t==='wood')top=`<ellipse cx="6" cy="-161" rx="6" ry="3" fill="#6cc04a" transform="rotate(-25 6 -161)"/>`;
  if(t==='bronze')top=`<path d="M-3,-158 Q0,-172 10,-170 Q4,-164 3,-158Z" fill="#d94a4a"/>`;
  if(t==='crystal')top=`<path d="M-14,-152 L-10,-168 L-6,-154Z M-4,-158 L0,-176 L4,-158Z M6,-154 L10,-168 L14,-152Z" fill="${f}" stroke="${d}" stroke-width="1"/>`;
+ if(t==='lavas')top=`<path d="M-5,-160 Q-7,-170 -1,-178 Q0,-170 4,-172 Q8,-166 5,-160Z" fill="#ffd23f" stroke="${d}" stroke-width="1"/><rect x="-16" y="-150" width="3" height="6" fill="#ffd23f"/><rect x="10" y="-152" width="3" height="7" fill="#ffd23f"/>`;
  if(t==='star')top=`<path d="M0,-178 l3,6 6.5,.9 -4.7,4.5 1.1,6.5 -5.9,-3.1 -5.9,3.1 1.1,-6.5 -4.7,-4.5 6.5,-.9z" fill="${f}" stroke="${d}"/>`;
  return top+`<path d="M-24,-137 L-24,-146 Q-23,-160 0,-161 Q23,-160 24,-146 L24,-137 Q0,-141 -24,-137Z" fill="${f}" stroke="${d}" stroke-width="1.5"/><path d="M-24,-141 Q0,-145 24,-141" stroke="${d}" stroke-width="2" fill="none"/>`}
 function chest(t){const [f,d]=T[t];let em='';
  if(t==='crystal')em=`<path d="M0,-102 L6,-94 L0,-84 L-6,-94Z" fill="#e9fbff" stroke="${d}"/>`;
  if(t==='star')em=`<path d="M0,-103 l2.6,5.4 5.8,.8 -4.2,4 1,5.8 -5.2,-2.8 -5.2,2.8 1,-5.8 -4.2,-4 5.8,-.8z" fill="#fff"/>`;
+ if(t==='lavas')em=`<path d="M-12,-104 L-4,-96 L-9,-88 M4,-106 L10,-96 L3,-86 M-2,-92 L4,-88" stroke="#ffd23f" stroke-width="2.2" fill="none"/>`;
  if(t==='bronze')em=`<path d="M-12,-98 Q0,-92 12,-98 M-12,-90 Q0,-84 12,-90" stroke="${d}" stroke-width="1.5" fill="none"/>`;
  return `<rect x="-19" y="-111" width="38" height="36" rx="9" fill="${f}" stroke="${d}" stroke-width="1.5"/><ellipse cx="-20" cy="-108" rx="9" ry="6" fill="${f}" stroke="${d}" stroke-width="1.5"/><ellipse cx="20" cy="-108" rx="9" ry="6" fill="${f}" stroke="${d}" stroke-width="1.5"/><rect x="-19" y="-78" width="38" height="5" fill="${d}"/>`+em}
 
 function shield(t){const [f,d]=T[t];let em=`<rect x="-30" y="-82" width="4" height="22" fill="${d}"/><rect x="-37" y="-73" width="18" height="4" fill="${d}"/>`;
+ if(t==='lavas')em=`<path d="M-34,-84 L-28,-76 L-33,-68 M-24,-82 L-20,-72 L-25,-62" stroke="#ffd23f" stroke-width="2" fill="none"/>`;
  if(t==='crystal')em=`<path d="M-28,-82 L-22,-73 L-28,-62 L-34,-73Z" fill="#e9fbff" stroke="${d}"/>`;
  if(t==='star')em=`<path d="M-28,-84 l2.6,5.4 5.8,.8 -4.2,4 1,5.8 -5.2,-2.8 -5.2,2.8 1,-5.8 -4.2,-4 5.8,-.8z" fill="#fff"/>`;
  return `<path d="M-41,-89 H-15 V-72 Q-15,-58 -28,-51 Q-41,-58 -41,-72Z" fill="${f}" stroke="${d}" stroke-width="2"/>`+em}
@@ -642,7 +646,7 @@ function stopTitle(i){const s=stopSubject(i);if(s==='math')return LESSONS[i];if(
 
 
 const PETPOW={bee:3,parrot:4,owl:5,cube:3};
-const TIER={wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
+const TIER={lavas:4,wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
 function gearStats(){const tr=k=>S.eq[k]!=null&&ITEMS[S.eq[k]]?TIER[ITEMS[S.eq[k]].t]||0:0;return {atk:S.eq.sword!=null?3+3*tr('sword'):2,def:tr('helmet')+tr('chest')+tr('shield'),wpn:S.eq.sword!=null?ITEMS[S.eq.sword].n:'bare hands',pet:S.eq.pet||null,patk:S.eq.pet?(PETPOW[S.eq.pet]||3)+tr('petarmor'):0}}
 const MONS=[{n:'Bloblet',b:'King Bloblet',k:'slime'},{n:'Prickles',b:'Big Prickles',k:'cactus'},{n:'Frostpuff',b:'Frostpuff Giant',k:'frost'}];
 function monSvg(k,boss){const E=(x,y,c)=>`<rect x="${x}" y="${y}" width="9" height="10" fill="#fff"/><rect x="${x+4}" y="${y+4}" width="5" height="6" fill="${c||'#1a1a2e'}"/>`;
