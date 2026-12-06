@@ -187,7 +187,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v21. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v22. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -209,7 +209,7 @@ const LESSONS=['Counting to 20','Adding within 5','Adding within 10','Taking awa
 const NODES=[[2,18],[6,19],[10,17],[9,13],[4,11],[8,7],[12,8],[16,12],[19,10],[22,6]];
 const PTS=NODES.map(([c,r])=>[c*40+20,r*40+20]);
 const S={opened:new Set(),petsSeen:new Set(),track:'math',title:'',lid:null,fin:new Set(),testAll:true,look:{eyes:'teal',hair:'none',body:'shadow'},best:4,seenLooks:new Set(),done:4,owned:new Set([0,1,2,3,10]),eq:{sword:3,helmet:1,chest:2,shield:10},streak:4,gems:85,right:37,lg:0,last:null,days:3,preview:null,q:0,first:0,cur:null,qs:[],locked:false,newItem:null,moveFrom:null};
-const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800,lavam:60,lavas:150,rainbow:2000};ITEMS.forEach(it=>{it.p=P[it.t]});
+const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800,lavam:60,lavas:60,rainbow:2000};ITEMS.forEach(it=>{it.p=P[it.t]});
 const app=document.getElementById('app');
 
 function sword(t){const [f,d]=T[t];if(t==='lavam')return `<rect x="-2.5" y="-40" width="5" height="46" rx="2" fill="#3a2a1a"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M0,-66 L4,-58 L13,-60 L9,-51 L16,-46 L9,-41 L13,-32 L4,-34 L0,-26 L-4,-34 L-13,-32 L-9,-41 L-16,-46 L-9,-51 L-13,-60 L-4,-58Z" fill="${d}"/><circle cy="-46" r="11" fill="${f}" stroke="${d}" stroke-width="1.5"/><circle cx="-3" cy="-49" r="3" fill="#ffd54a"/><circle cx="4" cy="-42" r="2" fill="#ffd54a"/>`;if(t==='rainbow')return `<rect x="-2.5" y="-62" width="5" height="68" rx="2" fill="#5a3a20"/><circle cy="7.5" r="2.6" fill="${d}"/><path d="M2,-60 Q22,-66 24,-46 Q22,-28 2,-34Z" fill="${f}" stroke="${d}" stroke-width="1.5"/><path d="M-2,-56 Q-12,-54 -12,-46 Q-12,-38 -2,-38Z" fill="${f}" stroke="${d}" stroke-width="1.2"/>`;const leaf=t==='wood'?`<ellipse cx="5" cy="-38" rx="5" ry="2.5" fill="#6cc04a" transform="rotate(-30 5 -38)"/>`:'';
@@ -646,7 +646,7 @@ function stopTitle(i){const s=stopSubject(i);if(s==='math')return LESSONS[i];if(
 
 
 const PETPOW={bee:3,parrot:4,owl:5,cube:3};
-const TIER={lavas:4,wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
+const TIER={lavas:3,wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
 function gearStats(){const tr=k=>S.eq[k]!=null&&ITEMS[S.eq[k]]?TIER[ITEMS[S.eq[k]].t]||0:0;return {atk:S.eq.sword!=null?3+3*tr('sword'):2,def:tr('helmet')+tr('chest')+tr('shield'),wpn:S.eq.sword!=null?ITEMS[S.eq.sword].n:'bare hands',pet:S.eq.pet||null,patk:S.eq.pet?(PETPOW[S.eq.pet]||3)+tr('petarmor'):0}}
 const MONS=[{n:'Bloblet',b:'King Bloblet',k:'slime'},{n:'Prickles',b:'Big Prickles',k:'cactus'},{n:'Frostpuff',b:'Frostpuff Giant',k:'frost'}];
 function monSvg(k,boss){const E=(x,y,c)=>`<rect x="${x}" y="${y}" width="9" height="10" fill="#fff"/><rect x="${x+4}" y="${y+4}" width="5" height="6" fill="${c||'#1a1a2e'}"/>`;
