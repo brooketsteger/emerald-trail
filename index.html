@@ -165,6 +165,18 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .vq{font-size:clamp(24px,3.4vw,32px);text-align:center;margin:10px 0 12px}
 @media(max-width:760px){.grid2,.arm{grid-template-columns:minmax(0,1fr)}.side svg{max-width:180px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{margin-left:0;width:100%}.next h3{font-size:18px}.next{position:static;margin:10px;max-width:none}}
 @media(prefers-reduced-motion:reduce){.pulse,.wisp{animation:none}#noxMap{transition:none}}
+
+.battle .hpwrap{display:flex;gap:16px;max-width:560px;margin:10px auto}
+.battle .hp{flex:1;text-align:left}.battle .hp b{font-size:15px}.battle .hp small{color:#cfc6ff;font-weight:700}
+.hpbar{height:14px;background:#1b1340;border-radius:7px;overflow:hidden;border:2px solid #ffffff33}.hpbar i{display:block;height:100%;background:#2ee07a;transition:width .3s}.hpbar.mon i{background:#ff6b6b}
+.arena{position:relative;max-width:460px;margin:0 auto}.arena svg{width:100%;height:auto;display:block}
+#emg,#mong{transform-box:fill-box;transform-origin:50% 100%}
+.lunge{animation:lunge .35s}@keyframes lunge{50%{transform:translateX(40px)}}
+.lunge2{animation:lunge2 .35s}@keyframes lunge2{50%{transform:translateX(-30px)}}
+.ouch{animation:ouch .3s}@keyframes ouch{25%{transform:translateX(-5px);filter:brightness(1.8)}75%{transform:translateX(5px)}}
+.gone{animation:gone .9s .2s forwards}@keyframes gone{to{transform:scale(.2) translateY(-40px);opacity:0}}
+.dmg{position:absolute;top:28%;font:800 30px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 #000;animation:dmg .9s forwards;pointer-events:none}.dmg.big{color:var(--gold);font-size:38px}@keyframes dmg{to{transform:translateY(-40px);opacity:0}}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:default}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f6b"/><stop offset=".25" stop-color="#ffb02e"/><stop offset=".45" stop-color="#ffe14f"/><stop offset=".65" stop-color="#4fd67a"/><stop offset=".82" stop-color="#4fb3ff"/><stop offset="1" stop-color="#9a5cff"/></linearGradient></defs></svg>
@@ -173,9 +185,9 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 <header class="top">
   <div class="gemcount" id="stStars"></div><div class="logo"><svg viewBox="-30 -165 60 170" id="logoNox"></svg>Emerald Trail Academy</div>
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
-  <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
+  <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v18. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v19. After each lesson EM fights a friendly monster with the gear it wears. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -404,14 +416,14 @@ function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Le
 function target(){return ITEMS.map((it,k)=>({it,k})).filter(o=>!o.it.award&&!S.owned.has(o.k)).sort((a,b)=>a.it.p-b.it.p)[0]}
 function saving(){const t=target();if(!t)return '<div id="nsh">EM owns everything in the Store!</div>';const pct=Math.min(100,S.gems/t.it.p*100);
  return `<div id="nsh" class="sav"><div style="width:44px;flex:none">${icon(t.k)}</div><div style="flex:1;text-align:left"><b>Saving for the ${t.it.n}</b><div class="sbar"><i style="width:${pct}%"></i></div><small>${Math.min(S.gems,t.it.p)} of ${t.it.p} emeralds${S.gems>=t.it.p?' · Ready to buy!':''}</small></div></div>`}
-function finish(){S.gems+=5;S.lg+=5;if(S.lid)S.fin.add(S.lid);if(S.mapStop){S.mapStop=false;S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();location.hash='reward'}
+function finish(){S.gems+=5;S.lg+=5;if(S.lid)S.fin.add(S.lid);if(S.mapStop){S.mapStop=false;S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();S.bt=null;location.hash='battle'}
 function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  const rays=Array.from({length:12},(_,k)=>`<path d="M0,-80 L-9,-280 L9,-280Z" fill="#ffcc33" opacity=".18" transform="rotate(${k*30} 0 -80)"/>`).join('');
  const spots=[[-80,-6],[-50,-2],[50,-2],[80,-6],[-66,-30],[66,-30],[-95,-40],[95,-40]];
  const pile=spots.map(([x,y])=>pix('emerald').replace('<svg',`<svg x="${x-14}" y="${y-14}" width="28" height="28"`)).join('');
  app.innerHTML=`<section class="card reward"><div class="disp" style="font-size:20px;color:#cfc6ff">${L.name||'Stop '+L.l} complete · ${L.first} of ${L.n||5} right on first try</div><h2>+${L.lg} emeralds!</h2>
  <svg class="big" viewBox="-130 -215 260 230">${rays}${nox(S.eq,'happy')}${pile}</svg>
- <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span><span>EM now has <b>${S.gems} ${GEM}</b></span></div>
+ <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span>${L.bb?`<span>Monster bonus <b>+${L.bb} ${GEM}</b></span>`:''}<span>EM now has <b>${S.gems} ${GEM}</b></span></div>
  ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>${WORLDS[p.land].n} complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
  <div class="row"><button class="btn" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
  document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
@@ -625,7 +637,45 @@ function readSet(){return [...READ].sort(()=>Math.random()-.5).slice(0,5).map(([
 function subjCount(s,i){let n=0;for(let j=0;j<i;j++)if(stopSubject(j)===s)n++;return n}
 function stopTitle(i){const s=stopSubject(i);if(s==='math')return LESSONS[i];if(s==='read')return 'Word fun';const T=TRACKS.find(x=>x.id===s);return T.lessons[subjCount(s,i)%T.lessons.length].title}
 
-function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
+
+const TIER={wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
+function gearStats(){const tr=k=>S.eq[k]!=null&&ITEMS[S.eq[k]]?TIER[ITEMS[S.eq[k]].t]||0:0;return {atk:S.eq.sword!=null?3+3*tr('sword'):2,def:tr('helmet')+tr('chest')+tr('shield'),wpn:S.eq.sword!=null?ITEMS[S.eq.sword].n:'bare hands'}}
+const MONS=[{n:'Bloblet',b:'King Bloblet',k:'slime'},{n:'Prickles',b:'Big Prickles',k:'cactus'},{n:'Frostpuff',b:'Frostpuff Giant',k:'frost'}];
+function monSvg(k,boss){const E=(x,y,c)=>`<rect x="${x}" y="${y}" width="9" height="10" fill="#fff"/><rect x="${x+4}" y="${y+4}" width="5" height="6" fill="${c||'#1a1a2e'}"/>`;
+ const smile=(x,y)=>`<rect x="${x}" y="${y+3}" width="12" height="3" fill="#1a1a2e"/><rect x="${x-3}" y="${y}" width="3" height="3" fill="#1a1a2e"/><rect x="${x+12}" y="${y}" width="3" height="3" fill="#1a1a2e"/>`;
+ let g='',top=0;
+ if(k==='slime'){const c='#4cc94c';top=12;g=`<rect x="4" y="26" width="52" height="34" fill="${c}"/><rect x="10" y="18" width="40" height="8" fill="${c}"/><rect x="18" y="12" width="24" height="6" fill="${c}"/><rect x="12" y="20" width="6" height="8" fill="#b8ffb8"/><rect x="4" y="56" width="52" height="4" fill="#2e8f2e"/>${E(16,30)}${E(35,30)}${smile(24,44)}<rect x="10" y="44" width="5" height="3" fill="#ff9ab8"/><rect x="45" y="44" width="5" height="3" fill="#ff9ab8"/>`}
+ if(k==='cactus'){const c='#3fae4f',sp='#e6ffc0';top=0;g=`<rect x="4" y="26" width="14" height="8" fill="${c}"/><rect x="4" y="14" width="8" height="14" fill="${c}"/><rect x="42" y="30" width="14" height="8" fill="${c}"/><rect x="48" y="18" width="8" height="14" fill="${c}"/><rect x="18" y="10" width="24" height="48" fill="${c}"/><rect x="21" y="6" width="18" height="4" fill="${c}"/><rect x="26" y="0" width="8" height="6" fill="#ff6fae"/><rect x="28" y="2" width="4" height="2" fill="#ffd54a"/>${[[20,44],[38,48],[22,52],[36,40],[6,16],[52,20]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2" height="2" fill="${sp}"/>`).join('')}${E(20,18)}${E(31,18)}${smile(24,32)}<rect x="14" y="56" width="32" height="4" fill="#b8742f"/>`}
+ if(k==='frost'){const c='#f2f8ff';top=4;g=`<rect x="16" y="4" width="5" height="10" fill="#8fd8ff"/><rect x="39" y="4" width="5" height="10" fill="#8fd8ff"/><rect x="14" y="12" width="32" height="6" fill="${c}"/><rect x="8" y="18" width="44" height="38" fill="${c}"/><rect x="2" y="28" width="6" height="18" fill="${c}"/><rect x="52" y="28" width="6" height="18" fill="${c}"/><rect x="8" y="48" width="44" height="8" fill="#cfe3ff"/><rect x="12" y="56" width="12" height="4" fill="#7fb8ff"/><rect x="36" y="56" width="12" height="4" fill="#7fb8ff"/>${E(17,24,'#2f6fd0')}${E(34,24,'#2f6fd0')}${smile(24,38)}<rect x="11" y="37" width="6" height="3" fill="#ffb3c8"/><rect x="43" y="37" width="6" height="3" fill="#ffb3c8"/>`}
+ const crown=boss?`<g transform="translate(0,${top-12})"><rect x="18" y="4" width="24" height="7" fill="#ffcc33"/><rect x="18" y="-2" width="5" height="6" fill="#ffcc33"/><rect x="27.5" y="-4" width="5" height="8" fill="#ffcc33"/><rect x="37" y="-2" width="5" height="6" fill="#ffcc33"/><rect x="28" y="5" width="4" height="4" fill="#ff4f6b"/></g>`:'';
+ return g+crown}
+function newBattle(){const L=S.last||{};const w=L.l?Math.min(2,Math.floor((L.l-1)/10)):curWorld(),boss=!!(L.l&&L.l%10===0),M=MONS[w];
+ const hp=Math.round([20,32,45][w]*(boss?1.5:1)),pw=Math.min(5,L.first==null?3:L.first);
+ S.bt={w,boss,name:boss?M.b:M.n,k:M.k,hp,max:hp,em:30,emMax:30,power:pw,p0:pw,hit:6+w*3+(boss?3:0),over:null,busy:false};return S.bt}
+function battleView(){const B=S.bt||newBattle(),G=gearStats(),bonus=B.boss?15:5;
+ app.innerHTML=`<section class="card reward battle"><div class="disp" style="font-size:20px;color:#cfc6ff">${B.boss?'Boss battle':'Monster time'} · ${WORLDS[B.w].n}</div>
+ <h2 id="btitle">${B.over==='win'?`${B.name} poofed away!`:B.over==='lose'?`${B.name} bounced away!`:`A ${B.name} appears!`}</h2>
+ <div class="hpwrap"><div class="hp"><b>EM</b><div class="hpbar"><i id="emhp" style="width:${B.em/B.emMax*100}%"></i></div><small id="emtx">${B.em} / ${B.emMax}</small></div><div class="hp"><b>${B.name}</b><div class="hpbar mon"><i id="monhp" style="width:${B.hp/B.max*100}%"></i></div><small id="montx">${B.hp} / ${B.max}</small></div></div>
+ <div class="arena" id="arena"><svg viewBox="-160 -200 320 215"><ellipse cx="0" cy="4" rx="150" ry="10" fill="#000" opacity=".18"/><g transform="translate(-80,0)"><g id="emg">${nox(S.eq,B.over==='lose'?'sad':'happy')}</g></g><g transform="translate(${B.boss?22:40},${B.boss?-96:-72}) scale(${B.boss?1.6:1.2})"><g id="mong" class="${B.over==='win'?'gone':''}">${monSvg(B.k,B.boss)}</g></g></svg></div>
+ <div class="brk"><span>Attack <b>${G.atk}</b> · ${G.wpn}</span><span>Defense <b>${G.def}</b> · helmet + armor + shield</span><span>Power strikes <b id="pw">${B.power}</b> · from first-try answers</span></div>
+ <p id="blog" style="min-height:1.4em;margin:10px auto;max-width:34em">${B.over==='win'?`EM wins! <b>+${bonus} bonus emeralds.</b>`:B.over==='lose'?'No worries, you keep all your emeralds. Better gear from the Store makes EM stronger, and first-try answers give power strikes.':'Tap Swing to attack. Better weapons hit harder, and better armor makes the monster hit softer.'}</p>
+ <div class="row">${B.over?`<button class="btn" id="tor">See my rewards</button>${B.over==='lose'?'<button class="btn alt" id="again">Try again</button>':''}`:`<button class="btn" id="swing">Swing!</button><button class="btn alt" id="power" ${B.power?'':'disabled'}>Power strike (${B.power})</button>`}</div></section>`;
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ on('swing',()=>hitMon(1));on('power',()=>{if(S.bt.power>0&&!S.bt.busy){S.bt.power--;hitMon(2)}});
+ on('tor',()=>{S.bt=null;location.hash='reward'});on('again',()=>{const b=S.bt;b.hp=b.max;b.em=b.emMax;b.power=b.p0;b.over=null;b.busy=false;battleView()})}
+function banim(id,c){const e=document.getElementById(id);if(!e)return;e.classList.remove(c);void e.getBBox();e.classList.add(c);setTimeout(()=>e.classList.remove(c),400)}
+function bpop(n,side,big){const a=document.getElementById('arena');if(!a)return;const d=document.createElement('span');d.className='dmg'+(big?' big':'');d.textContent='-'+n;d.style.left=side==='mon'?'68%':'22%';a.appendChild(d);setTimeout(()=>d.remove(),950)}
+function bupd(){const B=S.bt,set=(id,v)=>{const e=document.getElementById(id);if(e){if(id.endsWith('hp'))e.style.width=v;else e.textContent=v}};
+ set('emhp',B.em/B.emMax*100+'%');set('monhp',B.hp/B.max*100+'%');set('emtx',B.em+' / '+B.emMax);set('montx',B.hp+' / '+B.max);set('pw',B.power);
+ const p=document.getElementById('power');if(p){p.textContent=`Power strike (${B.power})`;p.disabled=!B.power}}
+function hitMon(mult){const B=S.bt;if(!B||B.busy||B.over)return;B.busy=true;const G=gearStats(),d=Math.max(1,Math.round(G.atk*mult+Math.floor(Math.random()*3)-1));B.hp=Math.max(0,B.hp-d);
+ banim('emg','lunge');setTimeout(()=>{banim('mong','ouch');bpop(d,'mon',mult>1);bupd();const l=document.getElementById('blog');if(l)l.textContent=mult>1?`POWER STRIKE! The ${G.wpn} hits for ${d}!`:`EM swings the ${G.wpn} for ${d}!`;
+  if(B.hp<=0){B.over='win';const bonus=B.boss?15:5;S.gems+=bonus;if(S.last)S.last.bb=bonus;stats();setTimeout(battleView,700);return}
+  setTimeout(monTurn,650)},250)}
+function monTurn(){const B=S.bt;if(!B||B.over)return;const G=gearStats(),d=Math.max(1,B.hit-G.def+Math.floor(Math.random()*3)-1);B.em=Math.max(0,B.em-d);
+ banim('mong','lunge2');setTimeout(()=>{banim('emg','ouch');bpop(d,'em',false);bupd();
+  if(B.em<=0){B.over='lose';setTimeout(battleView,700);return}B.busy=false;const l=document.getElementById('blog');if(l)l.textContent=d<=2?`The ${B.name} bonks EM for ${d}. EM's armor blocks most of it!`:`The ${B.name} bonks EM for ${d}. Stronger armor would block more.`},250)}
+function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,battle:battleView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v===mapView?'map':h)));
  if(h==='reward'&&!S.last&&S.done<30){S.done++;S.gems+=47;S.first=4;S.last={l:S.done,first:4,lg:47};stats()}
  v();window.scrollTo(0,0)}
