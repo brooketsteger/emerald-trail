@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emerald Trail Academy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright kids' adventure game
+   IDEA a storybook quest map that a shadowy companion walks, gearing up lesson by lesson
+   PICTURE Nox, an original lanky shadow creature, drawn large on every screen with live gear
+   COLOUR sky #7fd0ff, meadow green, sand path, indigo chrome #2a1f5c, gold accent #ffcc33
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT map full width with a next-lesson card; lesson = question left, Nox right; phone stacks */
+:root{color-scheme:light;--chrome:#2a1f5c;--chrome2:#3b2d7a;--gold:#ffcc33;--ink:#1d1640;--bg:#eef6ff;--card:#fff;--ok:#22b45a;--bad:#ff5d5d;--muted:#6b6790}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer}
+.top{background:var(--chrome);color:#fff;padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:24px}
+.logo svg{width:34px;height:40px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tabs a{color:#d9d3ff;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;font-size:15px}
+.tabs a.on{background:var(--gold);color:var(--chrome)}
+.tabs a:hover:not(.on){background:var(--chrome2)}
+.stats{display:flex;gap:8px}
+.gemcount{order:-1;background:#0f3d22;border:3px solid #2ee07a;color:#d7ffe6;font:800 22px/1 "Baloo 2",sans-serif;padding:6px 14px 4px;border-radius:6px;white-space:nowrap;box-shadow:0 3px 0 #0a2a17}
+.gemcount .gem{width:1.1em;height:1.1em}
+.pill{background:var(--chrome2);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.note{background:#fff4c7;color:#5a4500;font-size:14px;padding:8px max(4vw,16px);text-align:left}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.fig{position:relative;max-width:860px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 4px 0 #c9d9ee;background:#7fd0ff}
+.fig>svg{display:block;width:100%;height:auto}
+.next{position:absolute;right:16px;bottom:16px;background:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:calc(100% - 32px)}
+.next svg{width:52px;height:60px;display:block}
+.next small{color:var(--muted);font-weight:800}
+.next h3{font-size:22px}
+.btn{background:var(--gold);color:var(--chrome);border:0;border-radius:14px;padding:12px 20px;font-weight:800;font-size:17px;box-shadow:0 4px 0 #d19a00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d19a00}
+.btn.alt{background:#fff;box-shadow:0 4px 0 #c7c2e6;border:2px solid #e3e0f5}
+.node{cursor:pointer}
+.pulse{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.2}}
+.wisp{animation:float 3s ease-in-out infinite;transform-box:fill-box}
+@keyframes float{50%{transform:translateY(-5px);opacity:.15}}
+#noxMap{transition:transform 1.4s cubic-bezier(.5,0,.3,1)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 4px 0 #d5e2f2}
+.pips{display:flex;gap:8px;margin:6px 0 16px}
+.pips i{flex:1;height:12px;border-radius:6px;background:#e5e2f5}
+.pips i.d{background:var(--ok)}.pips i.c{background:var(--gold)}
+.q{font-size:clamp(48px,9vw,84px);font-weight:800;text-align:center;margin:8px 0}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px;margin-bottom:14px}
+.grp{display:grid;grid-template-columns:repeat(4,9px);gap:3px;padding:6px;border-radius:10px;background:#f1eeff}
+.grp b{width:9px;height:9px;border-radius:50%;background:#7a5cff}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans button{font-family:"Baloo 2";font-weight:800;font-size:32px;padding:12px;border-radius:16px;border:3px solid #e3e0f5;background:#fff;color:var(--ink);box-shadow:0 4px 0 #e3e0f5}
+.ans button:hover{border-color:#7a5cff}
+.ans button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans button.no{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:52px;margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:800}
+.fb.gold{background:#fff4c7;color:#5a4500;display:flex;align-items:center}.fb.ok{background:#e2f8ea;color:#11602f}.fb.no{background:#ffe9e9;color:#8a1f1f}
+.side{background:linear-gradient(#2a1f5c,#4b3a9a);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.side svg{width:100%;max-width:260px;height:auto}
+.bubble{background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;position:relative}
+.reward{background:radial-gradient(circle at 50% 45%,#5b47c4,#2a1f5c 70%);color:#fff;text-align:center;padding:28px 16px}
+.reward svg.big{width:min(100%,380px);height:auto}
+.reward h2{font-size:clamp(32px,5vw,48px);color:var(--gold)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.arm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+.slot h3{font-size:22px;margin:4px 0 8px}
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.it{border:3px solid #e3e0f5;background:#fff;border-radius:16px;padding:8px 6px;text-align:center;font-size:13px;font-weight:800;color:var(--ink)}
+.it svg{width:100%;height:64px;display:block}
+.it.eq{border-color:var(--gold);background:#fff9e0}
+.it.lock{background:#f3f2f8;color:#9a97b5}.it.lock svg{opacity:.25;filter:grayscale(1)}
+.it span{display:block;font-weight:700;color:var(--muted);font-size:12px}
+.blocky{border-radius:6px}
+.awl{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.aw{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:#fff;border:3px solid #e3e0f5;border-radius:6px;padding:12px;color:var(--ink);box-shadow:0 4px 0 #e3e0f5}
+.aw:hover{border-color:#7a5cff}.aw.sel{border-color:var(--gold);background:#fff9e0}.aw.own .prog{color:var(--ok)}
+.awi{width:88px;height:88px;background:#2a1f5c;background-image:linear-gradient(45deg,#33267000 25%,#33267a 25% 50%,#33267000 50% 75%,#33267a 75%);background-size:22px 22px;border-radius:4px;padding:10px;display:grid;place-items:center;font:800 40px 'Baloo 2';color:#8a80c0}
+.awi svg{width:100%;height:100%}
+.aw h3{font-size:24px}.how{font-weight:700;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:8px 0 4px;max-width:320px}.seg i{height:14px;background:#e5e2f5}.seg i.f{background:#ff8a1f}
+.prog{font-weight:800;font-size:14px}
+.aw.soon{border-style:dashed;box-shadow:none;background:#faf9ff}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;background:rgba(20,12,48,.7);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{background:#fff;border-radius:8px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 6px 0 #2a1f5c}
+.dlg h2{font-size:30px}.dlgnox{width:150px;height:auto;display:block;margin:6px auto;background:linear-gradient(#2a1f5c,#4b3a9a);border-radius:6px}
+.dlgsum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:15px}.dlgsum>span{background:#f1eeff;padding:6px 10px;border-radius:6px}
+
+.test{display:flex;gap:10px;align-items:center;background:#fff4c7;color:#5a4500;font-weight:800;padding:10px 12px;border-radius:6px;margin-bottom:12px;cursor:pointer}.test input{width:20px;height:20px}
+.it span i{font-weight:700;font-style:normal}
+.ans.txt button{font-size:20px;padding:14px 10px}
+.nums.txt{grid-template-columns:repeat(2,minmax(0,1fr))}.nums.txt b{font:800 clamp(14px,1.8vw,18px)/1.25 Nunito,sans-serif;padding:14px 10px}
+.cgrid{position:relative;display:grid;gap:3px;background:#3a8f3c;padding:3px;border-radius:6px;max-width:420px;margin:0 auto 12px}
+.cc{aspect-ratio:1;background:#6fd46a;display:grid;place-items:center;padding:8px}.cc.wall{background:#7a7a8a;box-shadow:inset 0 -6px 0 #55556a}.cc svg{width:100%;height:100%}
+.cem{position:absolute;transition:left .35s,top .35s;padding:4px}.cem svg{width:100%;height:100%;display:block}
+.cprog{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;background:#f1eeff;border-radius:6px;padding:6px;margin-bottom:10px;align-items:center}
+.cprog b{width:34px;height:34px;display:grid;place-items:center;background:#fff;border:2px solid #c7c2e6;border-radius:4px;font-size:20px}.cprog b.on{background:#2ee07a;border-color:#14a050}.cprog b.bad{background:#ff5d5d;color:#fff}.cprog span{color:var(--muted);font-weight:700;padding:0 6px}
+.cmds{display:flex;flex-wrap:wrap;gap:8px}.cmds button[data-cmd]{font:800 17px Nunito,sans-serif;padding:10px 14px;border-radius:6px;border:3px solid #e3e0f5;background:#fff;color:var(--ink);box-shadow:0 4px 0 #e3e0f5}
+.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.trk{background:#fff;border-radius:6px;box-shadow:0 4px 0 #d5e2f2;overflow:hidden}
+.th{padding:16px;color:#fff;display:flex;gap:12px;align-items:center;min-height:110px}.th .ic{width:60px;height:60px;flex:none;background:rgba(0,0,0,.22);padding:7px;border-radius:4px}.th .ic svg{width:100%;height:100%}.th h2{font-size:26px}.th small{font-weight:700;font-size:14px;display:block;margin-top:4px}
+.tl{padding:12px;display:grid;gap:10px}
+.lsn{display:flex;gap:10px;align-items:center;justify-content:space-between;border:3px solid #e3e0f5;border-radius:6px;padding:10px 12px;background:#fff;width:100%;text-align:left;color:var(--ink);text-decoration:none;box-shadow:0 3px 0 #e3e0f5}
+.lsn:hover{border-color:#7a5cff}.lsn b{display:block;font-size:16px}.lsn .tag{display:block;font-size:13px;font-weight:700;color:var(--muted)}.lsn .go{font-weight:800;color:#7a5cff;white-space:nowrap}.lsn.fin .go{color:var(--ok)}
+@media(max-width:900px){.tracks{grid-template-columns:minmax(0,1fr)}}
+.vscreen.yt{display:block}.vscreen.yt iframe,.vscreen.yt>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbar2{padding:16px 18px 4px;background:#120c28}
+.vtrack{position:relative;height:18px;background:#3a2f66;border:3px solid #0a0618;border-radius:3px}
+.vtrack>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#2ee07a 0 14px,#14a050 14px 16px);transition:width .3s linear}
+.ck{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);filter:grayscale(1) brightness(.7)}.ck>svg{width:100%;height:100%;display:block}.ck.got{filter:none;animation:bump .4s}
+.vhead{position:absolute;top:50%;left:0;width:32px;height:32px;transform:translate(-50%,-50%);transition:left .3s linear;z-index:2}.vhead svg{width:100%;height:100%;display:block}
+.pop{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:#ffcc33;font:800 17px 'Baloo 2',sans-serif;white-space:nowrap;animation:popup 1.4s forwards;z-index:3}
+@keyframes popup{to{transform:translate(-50%,-28px);opacity:0}}@keyframes bump{50%{transform:translate(-50%,-50%) scale(1.4)}}
+.vlbl{color:#cfc6ff;font-size:13px;font-weight:700;padding:10px 0 2px}
+.chest{cursor:pointer}.chest.locked{filter:grayscale(1) brightness(.85);opacity:.8;cursor:default}
+.chestdlg{text-align:center}.chestbtn{border:0;background:none;width:140px;height:140px;margin:10px auto;display:block;animation:wobble 1s ease-in-out infinite}.chestbtn svg{width:100%;height:100%}
+@keyframes wobble{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.loot{width:160px;height:160px;margin:10px auto;display:grid;place-items:center;border-radius:6px;background:radial-gradient(circle,#ffe58a,#ffcc33 40%,#fff0 70%)}.loot.rare{background:radial-gradient(circle,#fff,#ff8ad8 35%,#7a5cff 60%,#fff0 72%);animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.25)}}.lootart{width:96px;height:96px}.lootart svg{width:100%;height:100%;display:block}
+.rarebadge{display:inline-block;background:linear-gradient(90deg,#ff4fd8,#7a5cff);color:#fff;font:800 16px 'Baloo 2',sans-serif;padding:4px 12px;border-radius:4px;margin-bottom:6px}
+.odds{font-size:13px;color:var(--muted);margin:10px 0 0}
+.it.rareit{border-color:#ff8ad8;background:linear-gradient(#fff,#fff0fb)}
+.prize{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:800;background:rgba(0,0,0,.2);padding:4px 8px;border-radius:4px}.prize i{width:24px;height:24px;flex:none}.prize i svg{width:100%;height:100%;display:block}
+.petwin{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:left}.petwin .pi{width:48px;height:48px}.petwin .pi svg{width:100%;height:100%}
+.it.pt svg{height:56px}
+.wtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:860px;margin:0 auto 10px}
+.wt{border:3px solid #e3e0f5;background:#fff;border-radius:6px;padding:8px 10px;text-align:left;color:var(--ink);box-shadow:0 3px 0 #e3e0f5}.wt b{display:block;font:800 17px 'Baloo 2',sans-serif}.wt span{font-size:13px;font-weight:700;color:var(--muted)}
+.wt.on{border-color:var(--gold);background:#fff9e0}.wt.lk{opacity:.65}
+.kidpill{background:var(--gold)!important;color:var(--chrome)!important;text-decoration:none}
+.kidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.kid{border:3px solid #e3e0f5;border-radius:8px;background:#fff;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);box-shadow:0 4px 0 #e3e0f5;text-align:center}
+.kid svg{width:110px;height:150px;background:linear-gradient(#2a1f5c,#4b3a9a);border-radius:6px}.kid b{font:800 24px 'Baloo 2',sans-serif}.kid span{font-size:13px;font-weight:700;color:var(--muted)}
+.kid.on{border-color:var(--gold)}button.kid:hover{border-color:#7a5cff}
+.kid.add{border-style:dashed;justify-content:center}.kid .plus{width:70px;height:70px;border-radius:6px;background:#f1eeff;display:grid;place-items:center;font:800 44px 'Baloo 2';color:#7a5cff}
+.kid input{font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid #c7c2e6;border-radius:6px;width:100%}.kid .err{color:#8a1f1f;min-height:18px}
+@media(max-width:600px){.wt b{font-size:14px}.wt{padding:6px}}
+.newlook{margin:12px auto 0;max-width:36em;background:#ffcc33;color:#2a1f5c;padding:10px 14px;border-radius:6px}.newlook a{color:#2a1f5c;font-weight:800}
+.gem{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em}.gem svg{width:100%;height:100%;display:block}
+.sav{display:flex;gap:10px;align-items:center;margin-top:12px;background:rgba(255,255,255,.1);padding:10px;border-radius:12px;width:100%}
+.sbar{height:10px;background:#3a2f66;margin:4px 0;border-radius:2px;overflow:hidden}.sbar i{display:block;height:100%;background:#2ee07a}
+.brk{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}.brk>span{background:rgba(255,255,255,.12);padding:8px 14px;border-radius:6px}
+.sub{margin:4px 0 12px;color:var(--muted)}a.it{text-decoration:none;display:block}
+.it span.gem,.brk span.gem{display:inline-block;padding:0;background:none}
+.it .price{color:#11602f;font-weight:800;font-size:14px}.it.poor{opacity:.55}.it.buy:hover{border-color:#2ee07a}
+.vid{background:#120c28;border-radius:6px;overflow:hidden;margin:8px 0 10px}
+.vscreen{aspect-ratio:16/9;display:grid;place-items:center;position:relative;background:#1d1540}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:16px;width:100%}
+.nums b{font:800 clamp(18px,3.4vw,32px) 'Baloo 2',sans-serif;color:#5a4d94;background:#2a1f5c;text-align:center;border-radius:4px;padding:6px 0;transition:background .3s}
+.nums b.on{color:#2a1f5c;background:#ffcc33}
+.play{position:absolute;inset:0;margin:auto;width:84px;height:60px;background:#ff3b3b;border:0;border-radius:12px;box-shadow:0 4px 0 #a51f1f}
+.play::after{content:"";position:absolute;left:34px;top:18px;border-left:22px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.vbar{height:6px;background:#3a2f66}.vbar i{display:block;height:100%;width:0;background:#ff3b3b;transition:width .55s linear}
+.vmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#d9d3ff;padding:10px 12px;font-weight:700;font-size:14px}.vmeta a{color:var(--gold)}
+.vq{font-size:clamp(24px,3.4vw,32px);text-align:center;margin:10px 0 12px}
+@media(max-width:760px){.grid2,.arm{grid-template-columns:minmax(0,1fr)}.side svg{max-width:180px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{margin-left:0;width:100%}.next h3{font-size:18px}.next{position:static;margin:10px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.pulse,.wisp{animation:none}#noxMap{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="gemcount" id="stStars"></div><div class="logo"><svg viewBox="-30 -165 60 170" id="logoNox"></svg>Emerald Trail Academy</div>
+  <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
+  <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
+</header>
+<div class="note">Clickable mockup v14. Ages 6 to 9 (confirmed). Subject is still a guess: math. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a track wins a pet. Each kid's progress saves in this browser.</div>
+<main id="app"></main>
+
+<script>
+{
+const T={wood:['#a4703c','#6d4522'],bronze:['#d8903f','#8a5320'],crystal:['#8fe3ff','#2f8fc0'],star:['#ffd54a','#c99700'],lava:['#ff6a00','#8a1f00'],dragon:['#ff3b6b','#7a0022'],phoenix:['#ff9a1f','#b23a00'],galaxy:['#7a5cff','#1b0f5c'],void:['#2a1f3e','#ff4fd8'],diamond:['#7ff0ff','#1fa3c0'],obsidian:['#3d2a6b','#b48cff']};
+const ITEMS=[
+ {n:'Twig Sword',s:'sword',t:'wood'},{n:'Bark Helmet',s:'helmet',t:'wood'},{n:'Bronze Chestplate',s:'chest',t:'bronze'},
+ {n:'Bronze Sword',s:'sword',t:'bronze'},{n:'Crystal Helmet',s:'helmet',t:'crystal'},{n:'Crystal Blade',s:'sword',t:'crystal'},
+ {n:'Crystal Armor',s:'chest',t:'crystal'},{n:'Starlight Sword',s:'sword',t:'star'},{n:'Starlight Helmet',s:'helmet',t:'star'},{n:'Starlight Armor',s:'chest',t:'star'},
+ {n:'Wood Buckler',s:'shield',t:'wood',streak:3},{n:'Bronze Shield',s:'shield',t:'bronze',streak:5},{n:'Crystal Shield',s:'shield',t:'crystal',streak:8},{n:'Starlight Shield',s:'shield',t:'star',streak:12},
+ {n:'Dragon Blade',s:'sword',t:'dragon',rare:1},{n:'Phoenix Helmet',s:'helmet',t:'phoenix',rare:1},{n:'Galaxy Armor',s:'chest',t:'galaxy',rare:1},{n:'Void Shield',s:'shield',t:'void',rare:1},
+ {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1}];
+const LESSONS=['Counting to 100','Adding within 20','Taking away within 20','Times 2s, 5s and 10s','Times 8s','Sharing by 2','Halves and quarters','Telling time','Counting coins','Boss: Meadow review',
+ 'Times 3s','Times 4s','Times 6s','Times 7s','Times 9s','Sharing by 3','Sharing by 5','Fact families','Times table mix','Boss: Desert review',
+ 'Adding to 100','Taking away to 100','Place value: tens','Rounding to 10','Adding 3 numbers','Doubles','Halves','Adding and taking away','Big number mix','Boss: Final review'];
+const NODES=[[2,18],[6,19],[10,17],[9,13],[4,11],[8,7],[12,8],[16,12],[19,10],[22,6]];
+const PTS=NODES.map(([c,r])=>[c*40+20,r*40+20]);
+const S={opened:new Set(),petsSeen:new Set(),track:'math',title:'',lid:null,fin:new Set(),testAll:true,look:{eyes:'teal',hair:'none',body:'shadow'},best:4,seenLooks:new Set(),done:4,owned:new Set([0,1,2,3,10]),eq:{sword:3,helmet:1,chest:2,shield:10},streak:4,gems:85,right:37,lg:0,last:null,days:3,preview:null,q:0,first:0,cur:null,qs:[],locked:false,newItem:null,moveFrom:null};
+const P={wood:30,bronze:60,crystal:120,star:200,dragon:1500,phoenix:1200,galaxy:2000,void:1800};ITEMS.forEach(it=>{it.p=P[it.t]});
+const app=document.getElementById('app');
+
+function sword(t){const [f,d]=T[t];const leaf=t==='wood'?`<ellipse cx="5" cy="-38" rx="5" ry="2.5" fill="#6cc04a" transform="rotate(-30 5 -38)"/>`:'';
+ const blade=t==='wood'?`<path d="M-2.5,-4 Q-4,-30 -1.5,-58 L2,-58 Q0,-30 2.5,-4Z" fill="${f}" stroke="${d}" stroke-width="1.2"/>`:`<path d="M-3.5,-6 L-3.5,-54 L0,-64 L3.5,-54 L3.5,-6Z" fill="${f}" stroke="${d}" stroke-width="1.2"/><path d="M0,-8 L0,-60" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`;
+ const sp=t==='star'?`<path d="M0,-70 l1.5,3 3,.4 -2.2,2 .6,3 -2.9,-1.5 -2.9,1.5 .6,-3 -2.2,-2 3,-.4z" fill="#fff"/>`:'';
+ return blade+leaf+sp+`<rect x="-9" y="-8" width="18" height="4" rx="2" fill="${d}"/><rect x="-2" y="-5" width="4" height="11" rx="1.5" fill="#3a2a1a"/><circle cy="7.5" r="2.6" fill="${d}"/>`}
+function helmet(t){const [f,d]=T[t];let top='';
+ if(t==='wood')top=`<ellipse cx="6" cy="-161" rx="6" ry="3" fill="#6cc04a" transform="rotate(-25 6 -161)"/>`;
+ if(t==='bronze')top=`<path d="M-3,-158 Q0,-172 10,-170 Q4,-164 3,-158Z" fill="#d94a4a"/>`;
+ if(t==='crystal')top=`<path d="M-14,-152 L-10,-168 L-6,-154Z M-4,-158 L0,-176 L4,-158Z M6,-154 L10,-168 L14,-152Z" fill="${f}" stroke="${d}" stroke-width="1"/>`;
+ if(t==='star')top=`<path d="M0,-178 l3,6 6.5,.9 -4.7,4.5 1.1,6.5 -5.9,-3.1 -5.9,3.1 1.1,-6.5 -4.7,-4.5 6.5,-.9z" fill="${f}" stroke="${d}"/>`;
+ return top+`<path d="M-24,-137 L-24,-146 Q-23,-160 0,-161 Q23,-160 24,-146 L24,-137 Q0,-141 -24,-137Z" fill="${f}" stroke="${d}" stroke-width="1.5"/><path d="M-24,-141 Q0,-145 24,-141" stroke="${d}" stroke-width="2" fill="none"/>`}
+function chest(t){const [f,d]=T[t];let em='';
+ if(t==='crystal')em=`<path d="M0,-102 L6,-94 L0,-84 L-6,-94Z" fill="#e9fbff" stroke="${d}"/>`;
+ if(t==='star')em=`<path d="M0,-103 l2.6,5.4 5.8,.8 -4.2,4 1,5.8 -5.2,-2.8 -5.2,2.8 1,-5.8 -4.2,-4 5.8,-.8z" fill="#fff"/>`;
+ if(t==='bronze')em=`<path d="M-12,-98 Q0,-92 12,-98 M-12,-90 Q0,-84 12,-90" stroke="${d}" stroke-width="1.5" fill="none"/>`;
+ return `<rect x="-19" y="-111" width="38" height="36" rx="9" fill="${f}" stroke="${d}" stroke-width="1.5"/><ellipse cx="-20" cy="-108" rx="9" ry="6" fill="${f}" stroke="${d}" stroke-width="1.5"/><ellipse cx="20" cy="-108" rx="9" ry="6" fill="${f}" stroke="${d}" stroke-width="1.5"/><rect x="-19" y="-78" width="38" height="5" fill="${d}"/>`+em}
+
+function shield(t){const [f,d]=T[t];let em=`<rect x="-30" y="-82" width="4" height="22" fill="${d}"/><rect x="-37" y="-73" width="18" height="4" fill="${d}"/>`;
+ if(t==='crystal')em=`<path d="M-28,-82 L-22,-73 L-28,-62 L-34,-73Z" fill="#e9fbff" stroke="${d}"/>`;
+ if(t==='star')em=`<path d="M-28,-84 l2.6,5.4 5.8,.8 -4.2,4 1,5.8 -5.2,-2.8 -5.2,2.8 1,-5.8 -4.2,-4 5.8,-.8z" fill="#fff"/>`;
+ return `<path d="M-41,-89 H-15 V-72 Q-15,-58 -28,-51 Q-41,-58 -41,-72Z" fill="${f}" stroke="${d}" stroke-width="2"/>`+em}
+// Nox: an original lanky shadow creature. Feet at 0,0; about 160 units tall.
+function nox(eq,mood,lk){eq=eq||{};lk=lk||S.look;const ec=lookOpt('eyes',lk.eyes).v,B=lookOpt('body',lk.body).v,eye=mood==='sad'?'#9aa8c0':ec,ry=mood==='sad'?1.6:3.4;
+ const sw=eq.sword!=null?`<g transform="translate(24,-47) rotate(22)">${sword(ITEMS[eq.sword].t)}</g>`:'';
+ return `<ellipse cy="2" rx="26" ry="5" fill="#000" opacity=".22"/>
+ <circle class="wisp" cx="-30" cy="-40" r="4" fill="#8a72d6" opacity=".5"/><circle class="wisp" cx="31" cy="-95" r="3" fill="#8a72d6" opacity=".5" style="animation-delay:-1s"/><circle class="wisp" cx="-26" cy="-128" r="2.5" fill="#8a72d6" opacity=".5" style="animation-delay:-2s"/>
+ <rect x="-14" y="-74" width="9" height="74" rx="4.5" fill="${B[1]}"/><rect x="5" y="-74" width="9" height="74" rx="4.5" fill="${B[2]}"/>
+ <rect x="-28" y="-108" width="8" height="64" rx="4" fill="${B[1]}" transform="rotate(4 -24 -108)"/>
+ <rect x="-17" y="-114" width="34" height="46" rx="11" fill="${B[0]}"/><rect x="-15" y="-110" width="5" height="36" rx="2.5" fill="${B[3]}"/>
+ ${eq.chest!=null?chest(ITEMS[eq.chest].t):''}
+ ${eq.shield!=null?shield(ITEMS[eq.shield].t):''}${sw}<rect x="20" y="-108" width="8" height="64" rx="4" fill="${B[2]}" transform="rotate(-6 24 -108)"/>
+ ${hairSvg(lk.hair,false)}<rect x="-21" y="-152" width="42" height="40" rx="15" fill="${B[0]}"/><rect x="-18" y="-147" width="6" height="26" rx="3" fill="${B[3]}"/>
+ <ellipse cx="-9" cy="-131" rx="8" ry="6" fill="${eye}" opacity=".25"/><ellipse cx="9" cy="-131" rx="8" ry="6" fill="${eye}" opacity=".25"/>
+ <ellipse cx="-9" cy="-131" rx="5" ry="${ry}" fill="${eye}"/><ellipse cx="9" cy="-131" rx="5" ry="${ry}" fill="${eye}"/>
+ ${mood==='happy'?`<path d="M-6,-121 Q0,-117 6,-121" stroke="${ec}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`:''}
+ ${hairSvg(lk.hair,true)}${eq.helmet!=null?helmet(ITEMS[eq.helmet].t):''}${eq.pet?petSvg(eq.pet):''}`}
+function icon(i){const it=ITEMS[i],t=it.t;
+ if(it.s==='shield')return `<svg viewBox="-46 -94 36 48">${shield(t)}</svg>`;
+ if(it.s==='sword')return `<svg viewBox="-24 -74 48 86">${sword(t)}</svg>`;
+ if(it.s==='helmet')return `<svg viewBox="-30 -182 60 50"><rect x="-21" y="-152" width="42" height="20" rx="10" fill="#231a3a"/>${helmet(t)}</svg>`;
+ return `<svg viewBox="-32 -118 64 50">${chest(t)}</svg>`}
+
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const TS=40,COLS=25,ROWS=22;
+const tl=(c,r,f,w=1,h=1)=>`<rect x="${c*TS}" y="${r*TS}" width="${w*TS}" height="${h*TS}" fill="${f}"/>`;
+function pathTiles(){const t=[];for(let i=0;i<NODES.length-1;i++){let [c,r]=NODES[i];const [c2,r2]=NODES[i+1];
+ while(c!==c2){t.push([c,r]);c+=Math.sign(c2-c)}while(r!==r2){t.push([c,r]);r+=Math.sign(r2-r)}}t.push(NODES[NODES.length-1]);return t}
+function label(x,y,t){return `<rect x="${x}" y="${y}" width="${t.length*12+24}" height="34" fill="#2a1f5c" opacity=".8"/><text x="${x+12}" y="${y+24}" font-family="Baloo 2" font-weight="800" font-size="21" fill="#fff">${t}</text>`}
+
+const WORLDS=[
+ {n:'Mossy Meadow',sky:['#58b4ff','#76c5ff','#9ad6ff'],mt:['#c3ccf2','#a9b6e8','#9eabe0'],hl:['#9d8ce0','#8a77d6','#7f6bcc'],gr:['#6fd46a','#4fb851','#48ad4a'],road:['#c99a52','#f3d79a'],labels:['Mossy Meadow','Crystal Caves','Sky Keep']},
+ {n:'Sunny Desert',sky:['#ff9e5e','#ffbb7a','#ffd59c'],mt:['#e8a06a','#d0844e','#c47844'],hl:['#f2c46e','#e9b85f','#e1ad55'],gr:['#f8dc92','#f0cf7b','#e9c66f'],road:['#a8743a','#e0b46a'],labels:['Dune Path','Cactus Canyon','Sun Pyramid']},
+ {n:'Frosty Peaks',sky:['#6fa6de','#8dbdec','#b3d6f6'],mt:['#ffffff','#e3ecf7','#d6e2f1'],hl:['#c3daf2','#b2cdeb','#a8c5e7'],gr:['#f6f9ff','#e8eff9','#dfe8f5'],road:['#8a98b4','#c9d3e6'],labels:['Snowy Trail','Ice Lake','Home']}];
+const curWorld=()=>Math.min(2,Math.floor(S.done/10));
+function scenery(W){let s='',k=3;const sh=(a,b)=>((k=k*16807%2147483647)%3?a:b);
+ s+=tl(0,0,W.sky[0],COLS,4)+tl(0,4,W.sky[1],COLS,4)+tl(0,8,W.sky[2],COLS,ROWS-8);
+ for(const [c,r,w] of [[3,2,4],[11,1,3]])s+=tl(c,r,'#fff',w,1)+tl(c+1,r-1,'#fff',w-2,1);
+ for(let c=0;c<COLS;c++){const mt=Math.round(6+2.2*Math.sin(c*.55)+1.2*Math.sin(c*1.7)),hl=Math.round(11+1.5*Math.sin(c*.4+1)),gr=Math.round(15.5+1.3*Math.sin(c*.35+2));
+  s+=tl(c,mt,W.mt[0]);for(let r=mt+1;r<hl;r++)s+=tl(c,r,sh(W.mt[1],W.mt[2]));
+  s+=tl(c,hl,W.hl[0]);for(let r=hl+1;r<gr;r++)s+=tl(c,r,sh(W.hl[1],W.hl[2]));
+  s+=tl(c,gr,W.gr[0]);for(let r=gr+1;r<ROWS;r++)s+=tl(c,r,sh(W.gr[1],W.gr[2]))}
+ return s}
+function tree(c,r,w){const x=c*TS+20,y=r*TS+TS;
+ if(w===1)return `<rect x="${x-8}" y="${y-70}" width="16" height="70" fill="#3f9a4a"/><rect x="${x-26}" y="${y-50}" width="10" height="24" fill="#3f9a4a"/><rect x="${x-26}" y="${y-30}" width="18" height="8" fill="#3f9a4a"/><rect x="${x+16}" y="${y-60}" width="10" height="26" fill="#3f9a4a"/><rect x="${x+8}" y="${y-40}" width="18" height="8" fill="#3f9a4a"/><rect x="${x-4}" y="${y-66}" width="4" height="60" fill="#5fbf68"/>`;
+ if(w===2)return `<rect x="${x-6}" y="${y-16}" width="12" height="16" fill="#6b4524"/><rect x="${x-30}" y="${y-40}" width="60" height="24" fill="#2b7a52"/><rect x="${x-22}" y="${y-62}" width="44" height="22" fill="#2b7a52"/><rect x="${x-12}" y="${y-82}" width="24" height="20" fill="#2b7a52"/><rect x="${x-30}" y="${y-44}" width="60" height="6" fill="#fff"/><rect x="${x-22}" y="${y-66}" width="44" height="6" fill="#fff"/><rect x="${x-12}" y="${y-86}" width="24" height="6" fill="#fff"/>`;
+ return `<rect x="${x-6}" y="${y-22}" width="12" height="22" fill="#7a4e2a"/><rect x="${x-30}" y="${y-62}" width="60" height="40" fill="#2f9e4f"/><rect x="${x-20}" y="${y-82}" width="40" height="20" fill="#2f9e4f"/><rect x="${x-20}" y="${y-72}" width="20" height="20" fill="#46bb63"/>`}
+function crystal(c,r,f,w){const x=c*TS+6,y=r*TS+TS;
+ if(w===1){f=['#b0703c','#c98a50'][f];return `<g fill="${f}" stroke="#7a4a22" stroke-width="2"><rect x="${x}" y="${y-18}" width="34" height="18"/><rect x="${x+6}" y="${y-30}" width="20" height="12"/></g>`}
+ if(w===2){f=['#d8f6ff','#a8e4ff'][f];return `<g fill="${f}" stroke="#4a8fc0" stroke-width="2"><rect x="${x}" y="${y-22}" width="12" height="22"/><rect x="${x+12}" y="${y-40}" width="12" height="40"/><rect x="${x+24}" y="${y-16}" width="10" height="16"/></g>`}
+ f=['#8fe3ff','#b49cff'][f];return `<g fill="${f}" stroke="#5a3fb0" stroke-width="2"><rect x="${x}" y="${y-16}" width="12" height="16"/><rect x="${x+12}" y="${y-36}" width="12" height="36"/><rect x="${x+24}" y="${y-22}" width="10" height="22"/></g>`}
+function castle(){const P='#f4efff',L='#5a3fb0';let s=`<g stroke="${L}" stroke-width="3">`;
+ s+=`<rect x="${20*TS}" y="${1*TS}" width="${TS}" height="${5*TS}" fill="${P}"/><rect x="${24*TS}" y="${1*TS}" width="${TS}" height="${5*TS}" fill="${P}"/><rect x="${21*TS}" y="${3*TS}" width="${3*TS}" height="${3*TS}" fill="${P}"/>`;
+ for(const c of [20,24])s+=`<rect x="${c*TS+8}" y="${TS-24}" width="24" height="24" fill="#ff7aa8"/>`;
+ for(let i=0;i<6;i++)s+=`<rect x="${21*TS+i*20+2}" y="${3*TS-14}" width="14" height="14" fill="${P}"/>`;
+ return s+`<rect x="${22*TS+8}" y="${4*TS+8}" width="24" height="32" fill="${L}"/></g>`+tl(18,6,'#fff',7,1)}
+function pyramid(){let s='<g stroke="#8a5320" stroke-width="2">';for(let i=0;i<5;i++)s+=`<rect x="${(18+i/2)*TS+20}" y="${(5-i)*TS}" width="${(5-i)*TS}" height="${TS}" fill="${i%2?'#f0c060':'#e6b04c'}"/>`;
+ return s+`<rect x="${21*TS-4}" y="${5*TS+8}" width="28" height="32" fill="#5a3410"/></g>`+tl(17,6,'#e9c66f',8,1)}
+function house(){const n=esc(S.kid||'Your'),W='#c98a50',L='#6b4524';let s=`<g stroke="${L}" stroke-width="3">`;
+ s+=`<rect x="${19*TS}" y="${3*TS}" width="${5*TS}" height="${3*TS}" fill="${W}"/>`;
+ for(let i=0;i<3;i++)s+=`<rect x="${(18.5+i)*TS}" y="${(2-i)*TS+20}" width="${(6-2*i)*TS}" height="${TS-20+(i?20:0)}" fill="#d9534f"/>`;
+ s+=`<rect x="${19*TS-10}" y="${3*TS-10}" width="${5*TS+20}" height="12" fill="#fff" stroke="none"/>`;
+ s+=`<rect x="${21*TS+4}" y="${4*TS+4}" width="32" height="${2*TS-4}" fill="#7a4e2a"/><rect x="${19*TS+20}" y="${3*TS+20}" width="40" height="34" fill="#ffe58a"/><rect x="${22*TS+20}" y="${3*TS+20}" width="40" height="34" fill="#ffe58a"/>`;
+ s+=`<rect x="${23*TS+10}" y="${-0*TS+20}" width="22" height="${TS+20}" fill="#9a9aa8"/></g>`+tl(17,6,'#fff',8,1);
+ return s+`<g><rect x="${18.7*TS-((n.length+(S.kid?8:6))*10.5+24)}" y="${4*TS+6}" width="${(n.length+(S.kid?8:6))*10.5+24}" height="34" fill="#fff" stroke="#6b4524" stroke-width="3"/><text text-anchor="end" x="${18.7*TS-12}" y="${4*TS+30}" font-family="Baloo 2" font-weight="800" font-size="19" fill="#6b4524">${n}${S.kid?"'s":''} House</text></g>`}
+function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,W=WORLDS[w],base=w*10,ld=Math.max(0,Math.min(10,S.done-base));
+ const at=Math.min(9,S.moveFrom!=null?S.moveFrom:ld),pt=pathTiles(),used=new Set(pt.map(p=>p+''));
+ const free=(c,r)=>!used.has([c,r]+'')&&!used.has([c,r-1]+'')&&!used.has([c-1,r]+'')&&!used.has([c+1,r]+'');
+ const trees=[[1,16],[5,17],[13,17],[15,19],[21,16],[23,18],[0,13],[14,11],[18,18],[12,21],[21,21],[7,15],[23,13]].filter(([c,r])=>free(c,r)).map(([c,r])=>tree(c,r,w)).join('');
+ const crys=[[2,10],[6,9],[11,6],[14,7],[13,14],[7,11]].filter(([c,r])=>free(c,r)).map(([c,r],i)=>crystal(c,r,i%2,w)).join('');
+ const chests=CHESTS.map(a=>{const key=base+a,[c,r]=chestTile(a),st=chestState(key);return st==='open'?'':`<g class="chest ${st}" data-a="${key}">${st==='ready'?`<rect x="${c*TS-6}" y="${r*TS-6}" width="52" height="52" fill="#fff" class="pulse"/>`:''}${pix('chest').replace('<svg',`<svg x="${c*TS+2}" y="${r*TS+2}" width="36" height="36"`)}</g>`}).join('');
+ const prize=w===2&&S.done<30?`<g>${pix('owl').replace('<svg',`<svg x="${17*TS}" y="${7*TS+2}" width="40" height="40"`)}</g>`:'';
+ const road=pt.map(([c,r])=>tl(c,r,W.road[0])+`<rect x="${c*TS+4}" y="${r*TS+4}" width="32" height="32" fill="${W.road[1]}"/>`).join('');
+ const nodes=PTS.map(([x,y],i)=>{const done=i<ld,cur=i===ld&&w===cw&&S.done<30;
+  const fill=done?'#ffcc33':cur?'#fff':'#c9c4dc',st=done?'#c99700':cur?'#7a5cff':'#9d98b8';
+  return `<g class="node" data-i="${i}">${cur?`<rect x="${x-30}" y="${y-30}" width="60" height="60" fill="#fff" class="pulse"/>`:''}<rect x="${x-22}" y="${y-22}" width="44" height="44" rx="4" fill="${fill}" stroke="${st}" stroke-width="5"/>
+  <text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${base+i+1>9?19:22}" fill="${done?'#6b4b00':cur?'#2a1f5c':'#7d7898'}">${done?'★':base+i+1}</text></g>`}).join('');
+ const [nx,ny]=PTS[at],i=S.done,end=[castle,pyramid,house][w]();
+ const tabs=`<div class="wtabs">${WORLDS.map((X,k)=>{const n=Math.max(0,Math.min(10,S.done-k*10)),lock=k>cw;return `<button class="wt ${k===w?'on':''} ${lock?'lk':''}" data-w="${k}"><b>${X.n}</b><span>${lock?'Locked':n===10?'Complete ✓':n+' of 10'}</span></button>`}).join('')}</div>`;
+ let card;if(w===cw&&i<30)card=`<div class="next"><div style="width:52px;flex:none">${pix('emerald')}</div><div><small>${W.n} · Lesson ${i+1} of 30</small><h3>${LESSONS[i]}</h3></div><button class="btn" id="go">Start</button></div>`;
+ else if(i>=30&&w===2)card=`<div class="next"><h3>${esc(S.kid||'You')} made it home! All 30 lessons done.</h3></div>`;
+ else if(w<cw)card=`<div class="next"><h3>${W.n} complete ✓</h3></div>`;
+ else card=`<div class="next"><h3>Locked. Finish ${WORLDS[w-1].n} to open ${W.n}.</h3></div>`;
+ app.innerHTML=`${tabs}<div class="fig"><svg viewBox="0 0 ${COLS*TS} ${ROWS*TS}" aria-label="${W.n} map">
+ <defs><pattern id="grid" width="${TS}" height="${TS}" patternUnits="userSpaceOnUse"><path d="M${TS} 0H0V${TS}" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/></pattern></defs>
+ <g shape-rendering="crispEdges">${scenery(W)}<rect width="${COLS*TS}" height="${ROWS*TS}" fill="url(#grid)"/>${crys}${end}${road}${trees}</g>
+ ${label(16,20*TS+10,W.labels[0])}${label(10*TS+16,14*TS+4,W.labels[1])}${w<2?label(14*TS,2*TS+20,W.labels[2]):''}
+ ${chests}${prize}${nodes}
+ ${w===cw?`<g id="noxMap" style="transform:translate(${nx-40}px,${ny+18}px)"><g transform="scale(.5)">${nox(S.eq,'happy')}</g></g>`:''}
+ </svg>${card}</div>`;
+ app.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{S.view=+b.dataset.w;S.moveFrom=null;mapView()});
+ app.querySelectorAll('.node').forEach(n=>n.onclick=()=>{if(w===cw&&+n.dataset.i===ld)startLesson()});
+ app.querySelectorAll('.chest.ready').forEach(c=>c.onclick=()=>openChest(+c.dataset.a));
+ const g=document.getElementById('go');if(g)g.onclick=startLesson;
+ if(S.moveFrom!=null){const [tx,ty]=PTS[Math.min(9,ld)];S.moveFrom=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('noxMap');if(e)e.style.transform=`translate(${tx-40}px,${ty+18}px)`}))}}
+
+function mk2(l){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,ans,txt,hint,ask=false;
+ if(l<=15){b=[3,4,6,7,9][l-11];a=r(2,9);ans=a*b;txt=`${a} × ${b}`;hint=`${a} groups of ${b}. Count by ${b}s!`}
+ else if(l<=17){b=l===16?3:5;ans=r(2,10);a=ans*b;txt=`${a} ÷ ${b}`;hint=`Share ${a} into ${b} equal piles.`}
+ else if(l<=20){a=r(2,9);b=r(2,9);ans=a*b;txt=`${a} × ${b}`;hint=`Think of ${a} groups of ${b}.`}
+ else if(l===21){a=r(12,60);b=r(11,39);ans=a+b;txt=`${a} + ${b}`;hint=`Add the tens, then add the ones.`}
+ else if(l===22){a=r(40,99);b=r(11,a-5);ans=a-b;txt=`${a} − ${b}`;hint=`Take away the tens, then the ones.`}
+ else if(l===23){a=r(11,99);ans=Math.floor(a/10);txt=`How many tens are in ${a}?`;ask=true;hint=`The tens digit is the first digit of ${a}.`}
+ else if(l===24){a=r(11,94);ans=Math.round(a/10)*10;txt=`Round ${a} to the nearest 10`;ask=true;hint=`Ones of 5 or more round up.`}
+ else if(l===25){a=r(2,9);b=r(2,9);const c=r(2,9);ans=a+b+c;txt=`${a} + ${b} + ${c}`;hint=`Add two numbers first, then the third.`}
+ else if(l===26){a=r(6,25);ans=a*2;txt=`Double ${a}`;ask=true;hint=`Double means add it to itself: ${a} + ${a}.`}
+ else if(l===27){a=r(3,25)*2;ans=a/2;txt=`Half of ${a}`;ask=true;hint=`Split ${a} into 2 equal parts.`}
+ else{a=r(20,80);b=r(5,19);const p=Math.random()<.5;ans=p?a+b:a-b;txt=`${a} ${p?'+':'−'} ${b}`;hint=p?'Add the ones, then the tens.':'Take away the ones, then the tens.'}
+ const o=new Set([ans]);for(const dd of [10,-1,1,-10,2,5])if(o.size<4&&ans+dd>=0)o.add(ans+dd);
+ return {txt,ans,hint,ask,groups:null,opts:[...o].sort(()=>rnd()-.5)}}
+function mk(l){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,ans,txt,hint,groups=null;
+ if(l>10){const X=mk2(l);if(X)return X}
+ if(l===5||l===9||l===10){a=r(2,9);ans=a*8;txt=`${a} × 8`;hint=`${a} × 8 means ${a} groups of 8. Count by 8s!`;groups=a}
+ else if(l===6){b=r(2,10);a=b*2;ans=b;txt=`${a} ÷ 2`;hint=`Share ${a} into 2 equal piles. How many in each?`}
+ else if(l===7){a=r(2,10)*2;ans=a/2;txt=`½ of ${a}`;hint=`Half means 2 equal parts. ${a} ÷ 2 = ?`}
+ else{a=r(5,15);b=r(3,9);ans=a+b;txt=`${a} + ${b}`;hint=`Start at ${a} and count up ${b}.`}
+ const o=new Set([ans]);for(const d of [8,-1,1,-8,2,10])if(o.size<4&&ans+d>0)o.add(ans+d);
+ const opts=[...o].sort(()=>rnd()-.5);return {txt,ans,hint,groups,opts}}
+
+const VQ={video:true,txt:'In the video, what number do you add each time to count by 8s?',ans:8,opts:[2,8,10,5],hint:'Counting by 8s goes 8, 16, 24. Each jump adds the same number.',groups:null};
+function mkSet(l){const q=Array.from({length:5},()=>mk(l));if(l===5)q[0]={...VQ,seen:false};return q}
+function videoBox(Q){const V=Q.vid||{title:'Skip counting by 8s',q:'skip counting by 8 song for kids',frames:Array.from({length:10},(_,i)=>String((i+1)*8))},nums=V.frames.map(f=>`<b>${f}</b>`).join('');
+ if(Q.seen)return `<div class="vq disp">${Q.txt}</div><div style="text-align:center;margin-bottom:12px"><button class="btn alt" id="rewatch" style="padding:8px 14px;font-size:15px">Watch again</button></div>`;
+ return `<div class="vid">${YTOK&&V.id?`<div class="vscreen yt"><div id="ytp"></div></div>`:`<div class="vscreen" id="vs"><div class="nums ${V.frames.length>6?'':'txt'}">${nums}</div><button class="play" id="play" aria-label="Play video"></button></div>`}<div class="vbar2"><div class="vtrack"><i id="vp"></i>${CK.map((c,k)=>`<span class="ck ${(Q.paid||[]).includes(k)?'got':''}" id="ck${k}" style="left:${c}%">${pix('emerald')}</span>`).join('')}<span class="vhead" id="vhead"><svg viewBox="-26 -160 52 52">${nox({},'happy')}</svg></span></div><div class="vlbl">Keep watching: EM earns ${CKG} emeralds at each emerald on the bar</div></div>
+ <div class="vmeta"><span>Video: ${V.title}${V.chan?' · '+V.chan:''}</span>${V.id?`<a href="https://www.youtube.com/watch?v=${V.id}" target="_blank" rel="noopener">Open on YouTube</a>`:`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(V.q)}" target="_blank" rel="noopener">Find one on YouTube</a>`}</div></div>
+ ${YTOK&&V.id?'':`<p style="margin:0;color:var(--muted);font-size:14px">${V.id?'This preview window blocks YouTube, so it shows a stand-in. The hosted version plays the real video here.':'No real video picked for this lesson yet. Press play to see how it works.'}</p>`}`}
+const CK=[33,66,100],CKG=3;let YTOK=false;
+window.onYouTubeIframeAPIReady=()=>{YTOK=true;if(location.hash==='#lesson'){const Q=S.qs[S.q];if(Q&&Q.video&&!Q.seen)lessonView()}};
+{const yt=document.createElement('script');yt.src='https://www.youtube.com/iframe_api';yt.onerror=()=>{};document.head.appendChild(yt)}
+function award(Q,pct){const vp=document.getElementById('vp'),vh=document.getElementById('vhead');if(vp)vp.style.width=pct+'%';if(vh)vh.style.left=pct+'%';
+ CK.forEach((c,k)=>{if(pct>=c&&!Q.paid.includes(k)){Q.paid.push(k);S.gems+=CKG;S.lg+=CKG;S.vg=(S.vg||0)+CKG;stats();const m=document.getElementById('ck'+k);if(m){m.classList.add('got');const f=document.createElement('span');f.className='pop';f.innerHTML='+'+CKG+' '+GEM;m.appendChild(f)}
+  const l=document.getElementById('lgc');if(l)l.textContent=S.lg;const sy=document.getElementById('say');if(sy)sy.textContent='Emeralds for watching!'}})}
+function doneWatching(Q){setTimeout(()=>{if(S.qs[S.q]===Q&&!Q.seen){Q.seen=true;lessonView()}},800)}
+function startYT(Q){Q.paid=Q.paid||[];let watched=0,last=null,dur=0;const V=Q.vid;
+ const pl=new YT.Player('ytp',{videoId:V.id,host:'https://www.youtube-nocookie.com',playerVars:{rel:0,playsinline:1,modestbranding:1},events:{onStateChange:e=>{if(e.data===0){award(Q,100);doneWatching(Q)}}}});
+ const iv=setInterval(()=>{if(!document.getElementById('ytp')&&!document.querySelector('.vscreen.yt iframe')){clearInterval(iv);return}
+  if(!pl.getPlayerState||pl.getPlayerState()!==1)return;dur=pl.getDuration()||dur;const t=pl.getCurrentTime();
+  if(last!=null&&t>last&&t-last<2)watched+=t-last;last=t;if(dur){const pct=Math.min(100,watched/dur*100);award(Q,pct);if(pct>=97){clearInterval(iv);doneWatching(Q)}}},500)}
+function playVid(){const pb=document.getElementById('play');if(pb)pb.hidden=true;const Q=S.qs[S.q];Q.paid=Q.paid||[];const nums=[...document.querySelectorAll('#vs b')];let t=0;
+ const iv=setInterval(()=>{if(!document.getElementById('vp')){clearInterval(iv);return}t++;const pct=t*5;award(Q,pct);
+  nums.forEach((x,j)=>{if(j<Math.ceil(pct/100*nums.length))x.classList.add('on')});
+  if(t>=20){clearInterval(iv);doneWatching(Q)}},300)}
+function startLesson(){if(S.done>=30)return;S.cur=S.done+1;S.track='math';S.title=`Lesson ${S.cur}: ${LESSONS[S.cur-1]}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=mkSet(S.cur);location.hash='lesson'}
+function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Lesson ${S.cur}: ${LESSONS[S.cur-1]}`;S.qs=mkSet(S.cur)}
+ const Q=S.qs[S.q],it=ITEMS[S.cur-1];
+ const pips=S.qs.map((_,k)=>`<i class="${k<S.q?'d':k===S.q?'c':''}"></i>`).join('');
+ app.innerHTML=`<div class="grid2"><section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="font-size:28px">${S.title}</h2><span style="font-weight:800;color:var(--muted)">Question ${S.q+1} of ${S.qs.length}</span></div>
+ <div class="pips">${pips}</div>${Q.video?videoBox(Q):Q.code?codeBox(Q):Q.ask?`<div class="vq disp">${Q.txt}</div>`:`<div class="q disp">${Q.txt} = ?</div>`}<div class="dots" id="dots"></div>
+ <div class="ans ${Q.opts&&Q.opts.some(o=>String(o).length>4)?'txt':''}" ${(Q.video&&!Q.seen)||Q.code?'hidden':''}>${(Q.opts||[]).map((v,i)=>`<button data-i="${i}">${v}</button>`).join('')}</div><div class="fb" id="fb"></div></section>
+ <aside class="card side"><div class="bubble" id="say">${Q.video&&!Q.seen?'Let\u2019s watch together!':Q.video?'What did the video say?':Q.code?'Tell me where to go!':'Help me earn emeralds!'}</div><svg viewBox="-60 -185 120 195" id="lnox">${nox(S.eq,'happy')}</svg><div style="width:100%"><div style="display:flex;align-items:center;gap:10px;justify-content:center"><b>${GEM} <span id="lgc">${S.lg}</span> earned this lesson</b></div>${saving()}</div></aside></div>`;
+ S.locked=false;let missed=false;if(document.getElementById('ytp'))startYT(Q);const pb=document.getElementById('play');if(pb)pb.onclick=playVid;const rw=document.getElementById('rewatch');if(rw)rw.onclick=()=>{Q.seen=false;lessonView()};
+ const pick=(b,v)=>{if(S.locked)return;const fb=document.getElementById('fb'),say=document.getElementById('say'),ln=document.getElementById('lnox');
+  if(v===Q.ans){S.locked=true;b.className='ok';S.right++;const g=missed?4:10;let bonus=0;if(!missed){S.first++;S.streak++;S.best=Math.max(S.best,S.streak);if(S.streak%3===0)bonus=5}S.gems+=g+bonus;S.lg+=g+bonus;
+   fb.className=bonus?'fb gold':'fb ok';fb.innerHTML=`${missed?'You got it!':'Correct!'} +${g} ${GEM}`+(bonus?`&nbsp;· ${S.streak} in a row! +${bonus} bonus ${GEM}`:'');
+   document.getElementById('nsh').outerHTML=saving();document.getElementById('lgc').textContent=S.lg;say.textContent='Yes! Emeralds for EM!';ln.innerHTML=nox(S.eq,'happy');stats();
+   setTimeout(()=>{S.q++;if(S.q<S.qs.length)lessonView();else finish()},bonus?1800:1100)}
+  else{if(!missed)S.streak=0;stats();missed=true;b.className='no';b.disabled=true;fb.className='fb no';fb.textContent='Not quite. '+Q.hint;say.textContent='Hmm, let’s try again.';ln.innerHTML=nox(S.eq,'sad');
+   if(Q.groups)document.getElementById('dots').innerHTML=Array.from({length:Q.groups},()=>`<div class="grp">${'<b></b>'.repeat(8)}</div>`).join('')}};
+ app.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>pick(b,Q.opts[+b.dataset.i]));if(Q.code)codeWire(Q,pick)}
+
+function target(){return ITEMS.map((it,k)=>({it,k})).filter(o=>!o.it.award&&!S.owned.has(o.k)).sort((a,b)=>a.it.p-b.it.p)[0]}
+function saving(){const t=target();if(!t)return '<div id="nsh">EM owns everything in the Store!</div>';const pct=Math.min(100,S.gems/t.it.p*100);
+ return `<div id="nsh" class="sav"><div style="width:44px;flex:none">${icon(t.k)}</div><div style="flex:1;text-align:left"><b>Saving for the ${t.it.n}</b><div class="sbar"><i style="width:${pct}%"></i></div><small>${Math.min(S.gems,t.it.p)} of ${t.it.p} emeralds${S.gems>=t.it.p?' · Ready to buy!':''}</small></div></div>`}
+function finish(){S.gems+=5;S.lg+=5;if(S.track==='math'){S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.fin.add(S.lid);S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();location.hash='reward'}
+function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
+ const rays=Array.from({length:12},(_,k)=>`<path d="M0,-80 L-9,-280 L9,-280Z" fill="#ffcc33" opacity=".18" transform="rotate(${k*30} 0 -80)"/>`).join('');
+ const spots=[[-80,-6],[-50,-2],[50,-2],[80,-6],[-66,-30],[66,-30],[-95,-40],[95,-40]];
+ const pile=spots.map(([x,y])=>pix('emerald').replace('<svg',`<svg x="${x-14}" y="${y-14}" width="28" height="28"`)).join('');
+ app.innerHTML=`<section class="card reward"><div class="disp" style="font-size:20px;color:#cfc6ff">${L.name||'Lesson '+L.l} complete · ${L.first} of ${L.n||5} right on first try</div><h2>+${L.lg} emeralds!</h2>
+ <svg class="big" viewBox="-130 -215 260 230">${rays}${nox(S.eq,'happy')}${pile}</svg>
+ <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span><span>EM now has <b>${S.gems} ${GEM}</b></span></div>
+ ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>Track complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
+ <div class="row"><button class="btn" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
+ document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
+ document.getElementById('shop').onclick=()=>{location.hash='store'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
+
+function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Swords'],['helmet','Helmets'],['chest','Armor'],['shield','Shields']];
+ app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">${GEM} ${S.gems} emeralds</div></aside>
+ <section class="card"><h2 style="font-size:34px">Store</h2><p class="sub">Spend emeralds on gear, then tap it to put it on EM. Legendary gear comes from <a href="#awards">Awards</a>. Rare gear costs a lot, or drops rarely from treasure chests on the map.</p><button class="btn alt" id="testchest" style="margin-bottom:12px;font-size:15px;padding:8px 14px">Test: open a chest with a rare drop</button>
+ <div id="msg" class="fb ${msg?msg[0]:''}" ${msg?'':'hidden'}>${msg?msg[1]:''}</div>
+ ${slots.map(([s,l])=>`<div class="slot"><h3>${l}</h3><div class="items">${ITEMS.map((it,k)=>{if(it.s!==s)return '';
+  if(S.owned.has(k))return `<button class="it ${S.eq[s]===k?'eq':''}" data-k="${k}" data-a="wear">${icon(k)}${it.n}<span>${S.eq[s]===k?'Wearing':'Tap to wear'}</span></button>`;
+  if(it.award)return `<a class="it lock" href="#awards">${icon(k)}${it.n}<span>Award only</span></a>`;
+  return `<button class="it buy ${S.gems>=it.p?'':'poor'} ${it.rare?'rareit':''}" data-k="${k}" data-a="buy">${icon(k)}${it.n}<span class="price">${it.rare?'Rare · ':''}${GEM} ${it.p}</span></button>`}).join('')}</div></div>`).join('')}</section></div>`;
+ app.querySelectorAll('button.it').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,it=ITEMS[k];
+  if(b.dataset.a==='wear'){S.eq[it.s]=k;stats();storeView();return}
+  if(S.gems<it.p){storeView(['no',`You need ${it.p-S.gems} more emeralds for the ${it.n}. Keep answering!`]);return}
+  confirmBuy(k)})}
+function confirmBuy(k){const it=ITEMS[k],ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">Buy the ${it.n}?</h2>
+ <svg viewBox="-60 -185 120 195" class="dlgnox">${nox({...S.eq,[it.s]:k},'happy')}</svg>
+ <div class="dlgsum"><span>Price <b>${GEM} ${it.p}</b></span><span>You have <b>${GEM} ${S.gems}</b></span><span>Left after <b>${GEM} ${S.gems-it.p}</b></span></div>
+ <div class="row"><button class="btn" id="yes">Yes, buy it</button><button class="btn alt" id="no">Not now</button></div></div>`;
+ document.body.appendChild(ov);const close=()=>{ov.remove();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',esc);ov.onclick=e=>{if(e.target===ov)close()};
+ ov.querySelector('#no').onclick=close;ov.querySelector('#yes').focus();
+ ov.querySelector('#yes').onclick=()=>{close();S.gems-=it.p;S.owned.add(k);S.eq[it.s]=k;stats();storeView(['ok',`Bought the ${it.n} for ${it.p} emeralds! EM is wearing it now.`])}}
+
+function stats(){document.getElementById('stStars').innerHTML=GEM+' '+S.gems;document.getElementById('stStreak').textContent='Streak '+S.streak;document.getElementById('stLv').textContent=S.done>=30?'All done':'Lesson '+(S.done+1);document.getElementById('stKid').textContent=S.kid?S.kid+' ▾':'Pick a kid';saveKids();
+ document.getElementById('logoNox').innerHTML=nox(S.eq,'happy')}
+const PX={
+ lava:{art:['..........kk','.........kbk','........kbak','.......kbak.','......kbak..','.....kbak...','..k.kbak....','..kkbak.....','...kck......','..kckkk.....','.kck..k.....','.kk.........'],pal:{k:'#3a0d00',a:'#ff6a00',b:'#ffd23f',c:'#7a4a22'}},
+ diamond:{art:['.kkkkkkkkkk.','kbbaaaaaaack','kbaaaaaaaack','kaaabbaaaack','kaabbbbaaack','kaaabbaaaack','kaaaaaaaaack','.kaaaaaaack.','.kaaaaaaack.','..kaaaaack..','...kaaack...','....kkkk....'],pal:{k:'#0b4b5c',a:'#4fe3f0',b:'#e8ffff',c:'#1fa3c0'}},
+ emerald:{art:['....kkkk....','...kbbaak...','..kbbaaaak..','.kbaaaaaaak.','kbaaaaaaaack','kaaaaaaaaack','kaaaaaaaaack','.kaaaaaaack.','..kaaaaack..','...kaaack...','....kack....','.....kk.....'],pal:{k:'#0b5a2a',a:'#2ee07a',b:'#b9ffd6',c:'#14a050'}},
+ flask:{art:['...kkkkkk...','....kbbk....','....kbbk....','....kbbk....','...kbbbbk...','..kbbbbbbk..','.kbbbbbbbbk.','.kaaaaaaaak.','kaacaaaacaak','kaaaacaaaaak','kaaaaaaaaaak','.kkkkkkkkkk.'],pal:{k:'#0d2f4a',b:'#e8f6ff',a:'#3fd0ff',c:'#ffffff'}},
+ pick:{art:['..kkkkkkkk..','.kaaaaaaaak.','kaakkcckkaak','kak..kck.kak','.k...kck..k.','.....kck....','.....kck....','.....kck....','.....kck....','.....kck....','.....kck....','.....kkk....'],pal:{k:'#2a1a0a',a:'#c9c9d6',c:'#a4703c'}},
+ chest:{art:['............','.kkkkkkkkkk.','kaaaaaaaaaak','kabbbbbbbbak','kkkkkggkkkkk','kaaaaggaaaak','kbbbbggbbbbk','kaaaaaaaaaak','kbbbbbbbbbbk','kaaaaaaaaaak','kkkkkkkkkkkk','............'],pal:{k:'#3a1e0a',a:'#c07a34',b:'#8a4f1c',g:'#ffd23f'}},
+ owl:{art:['..k......k..','.kak....kak.','.kaakkkkaak.','kaaaaaaaaaak','kawwkaakwwak','kawpkaakpwak','kaaaaooaaaak','kabbbaabbbak','kabbbbbbbbak','.kabbbbbbak.','..kaaaaaak..','...oo..oo...'],pal:{k:'#2a1f5c',a:'#9a7cff',w:'#ffffff',p:'#2a1f5c',o:'#ffb02e',b:'#d9ccff'}},
+ bee:{art:['....k..k....','.....kk.....','.ww.kyyk.ww.','wwwkyyyykwww','wwkyyyyyykww','.kykyyyykyk.','.kkkkkkkkkk.','.kyyyyyyyyk.','.kkkkkkkkkk.','..kyyyyyyk..','...kkkkkk...','.....kk.....'],pal:{k:'#1d1640',y:'#ffd23f',w:'#dff4ff'}},
+ cube:{art:['............','.kkkkkkkkkk.','.kaaaaaaaak.','.kabaaaaaak.','.kaaaaaaaak.','.kawkaawkak.','.kawkaawkak.','.kaaaaaaaak.','.kaaakkaaak.','.kaaaaaaaak.','.kkkkkkkkkk.','............'],pal:{k:'#3a0d5c',a:'#c06cff',b:'#f0d4ff',w:'#ffffff'}},
+ obsidian:{art:['.kkk....kkk.','kaabk..kbaak','kaaabkkbaaak','.kaaaaaaaak.','..kaabbaak..','..kaaccaak..','..kaaccaak..','..kaabbaak..','..kaaaaaak..','..kbbbbbbk..','..kaaaaaak..','..kkkkkkkk..'],pal:{k:'#0d0818',a:'#2b1d4a',b:'#b48cff',c:'#7a4cff'}}};
+function pix(t){const p=PX[t];let s='';p.art.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p.pal[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges">${s}</svg>`}
+const AWARDS=[
+ {k:14,how:'Get 50 answers right',cur:()=>S.right,goal:50,unit:'right answers'},
+ {k:15,how:'Get 20 right in a row',cur:()=>S.streak,goal:20,unit:'in a row'},
+ {k:16,how:'Practice 5 days in a row',cur:()=>S.days,goal:5,unit:'days'}];
+const GEM='<span class="gem">'+pix('emerald')+'</span>';
+function checkAwards(){let got=null;AWARDS.forEach(a=>{if(a.cur()>=a.goal&&!S.owned.has(a.k)){S.owned.add(a.k);got=ITEMS[a.k]}});return got}
+function awardsView(){checkAwards();const pv=S.preview;const eq={...S.eq};if(pv!=null)eq[ITEMS[pv].s]=pv;
+ const earned=AWARDS.filter(a=>S.owned.has(a.k)).length;
+ app.innerHTML=`<div class="arm"><aside class="card side blocky"><h2 style="font-size:30px">${pv!=null?'Trying on: '+ITEMS[pv].n:'EM'}</h2><svg viewBox="-60 -185 120 195">${nox(eq,'happy')}</svg><div class="bubble">${earned} of ${AWARDS.length} awards earned</div></aside>
+ <section class="card blocky"><h2 style="font-size:34px">Awards</h2><p style="margin:4px 0 16px;color:var(--muted)">Legendary gear for big goals. Tap an award to try it on EM.</p>
+ <div class="awl">${AWARDS.map(a=>{const it=ITEMS[a.k],c=Math.min(a.cur(),a.goal),own=S.owned.has(a.k),seg=10,on=Math.floor(c/a.goal*seg);
+  return `<button class="aw ${own?'own':''} ${pv===a.k?'sel':''}" data-k="${a.k}"><div class="awi">${pix(it.t)}</div><div class="awt"><h3>${it.n}</h3><div class="how">${a.how}</div>
+  <div class="seg">${Array.from({length:seg},(_,j)=>`<i class="${j<on?'f':''}"></i>`).join('')}</div><div class="prog">${own?'Earned! Wear it in the Armory':`${c} of ${a.goal} ${a.unit}`}</div></div></button>`}).join('')}
+  <div class="aw soon"><div class="awi">?</div><div class="awt"><h3>More awards soon</h3><div class="how">Add the next award to the list</div></div></div></div></section></div>`;
+ app.querySelectorAll('.aw[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(S.owned.has(k))S.eq[ITEMS[k].s]=k;S.preview=S.preview===k?null:k;awardsView();stats()})}
+
+const LOOKS={
+ eyes:{label:'Eye color',opts:[
+  {id:'teal',n:'Teal',v:'#8ff8ff'},{id:'purple',n:'Purple',v:'#d18cff'},
+  {id:'gold',n:'Gold',v:'#ffd54a',req:'Finish lesson 5',ok:()=>S.done>=5},
+  {id:'green',n:'Green',v:'#6dff9c',req:'Get 6 in a row',ok:()=>S.best>=6},
+  {id:'pink',n:'Pink',v:'#ff8ad8',req:'Get 50 answers right',ok:()=>S.right>=50}]},
+ hair:{label:'Hair',opts:[
+  {id:'none',n:'None'},{id:'shaggy',n:'Shaggy',v:'#b48cff'},
+  {id:'mohawk',n:'Mohawk',v:'#ff5d8f',req:'Finish lesson 6',ok:()=>S.done>=6},
+  {id:'long',n:'Long silver',v:'#e8e8ff',req:'Get 9 in a row',ok:()=>S.best>=9}]},
+ body:{label:'Body color',opts:[
+  {id:'shadow',n:'Shadow',v:['#231a3a','#150f26','#1b1430','#3b2d60']},
+  {id:'midnight',n:'Midnight blue',v:['#1b2a52','#101a38','#152145','#30447a'],req:'Finish lesson 5',ok:()=>S.done>=5},
+  {id:'forest',n:'Forest',v:['#173a2c','#0d241b','#122f23','#2a5c46'],req:'Get 60 answers right',ok:()=>S.right>=60},
+  {id:'plum',n:'Plum',v:['#3f1a44','#26102a','#321536','#62306a'],req:'Finish lesson 8',ok:()=>S.done>=8}]}};
+const lookOpt=(g,id)=>LOOKS[g].opts.find(o=>o.id===id);
+const lookOpen=o=>S.testAll||!o.ok||o.ok();
+function hairSvg(id,front){const o=lookOpt('hair',id),c=o&&o.v;if(!c)return '';
+ if(id==='long')return front?'':`<path d="M-24,-146 Q-29,-112 -23,-94 L-14,-98 L-14,-140Z M24,-146 Q29,-112 23,-94 L14,-98 L14,-140Z" fill="${c}"/>`;
+ if(!front)return '';
+ if(id==='shaggy')return `<path d="M-21,-146 Q-14,-160 0,-157 Q14,-160 21,-146 L16,-149 10,-143 4,-149 -2,-143 -8,-149 -14,-143Z M-22,-142 l-7,9 7,-2 -4,9 7,-6 1,7 2,-14Z M22,-142 l7,9 -7,-2 4,9 -7,-6 -1,7 -2,-14Z" fill="${c}"/>`;
+ if(id==='mohawk')return `<path d="M-5,-150 L-9,-168 L-3,-163 L0,-180 L3,-163 L9,-168 L5,-150Z" fill="${c}"/>`;
+ return ''}
+function newLooks(){const out=[];for(const g in LOOKS)for(const o of LOOKS[g].opts)if(lookOpen(o)&&!S.seenLooks.has(g+o.id))out.push([g,o]);return out}
+function looksView(){newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));
+ app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">Tap a look to try it</div></aside>
+ <section class="card"><h2 style="font-size:34px">Looks</h2><p class="sub">Change how EM looks. New looks unlock as you finish lessons and get answers right. They're free, no emeralds needed.</p>
+ <label class="test"><input type="checkbox" id="testAll" ${S.testAll?'checked':''}> Test mode: unlock every look and pet</label>
+ ${Object.entries(LOOKS).map(([g,G])=>`<div class="slot"><h3>${G.label}</h3><div class="items">${G.opts.map(o=>{const open=lookOpen(o),on=S.look[g]===o.id,lk={...S.look,[g]:o.id};
+  const face=`<svg viewBox="-31 -182 62 66">${nox({},'happy',lk)}</svg>`;
+  return open?`<button class="it ${on?'eq':''}" data-g="${g}" data-id="${o.id}">${face}${o.n}<span>${on?'Wearing':'Tap to wear'}${S.testAll&&o.req?`<br><i>Goal: ${o.req}</i>`:''}</span></button>`:`<div class="it lock">${face}${o.n}<span>${o.req}</span></div>`}).join('')}</div></div>`).join('')}<div class="slot"><h3>Pets</h3><div class="items"><button class="it pt ${!S.eq.pet?'eq':''}" data-pet=""><svg viewBox="0 0 12 12"></svg>No pet<span>${!S.eq.pet?'Chosen':'Tap to choose'}</span></button>${PETS.map(p=>petOpen(p)?`<button class="it pt ${S.eq.pet===p.id?'eq':''}" data-pet="${p.id}">${pix(p.id)}${p.n}<span>${S.eq.pet===p.id?'Walking with EM':'Tap to choose'}${S.testAll?`<br><i>Goal: ${p.req}</i>`:''}</span></button>`:`<div class="it lock">${pix(p.id)}${p.n}<span>${p.req}</span></div>`).join('')}</div></div></section></div>`;
+ app.querySelectorAll('[data-pet]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.eq.pet=b.dataset.pet||null;stats();looksView()});
+ app.querySelectorAll('button.it:not(.pt)').forEach(b=>b.onclick=()=>{S.look[b.dataset.g]=b.dataset.id;stats();looksView()});
+ document.getElementById('testAll').onchange=e=>{S.testAll=e.target.checked;if(!S.testAll)for(const g in LOOKS)if(!lookOpen(lookOpt(g,S.look[g])))S.look[g]=LOOKS[g].opts[0].id;stats();looksView()}}
+
+const vq=(o)=>({video:true,...o});
+const ASK=(txt,opts,hint)=>({ask:true,txt,ans:opts[0],opts,hint});
+const TRACKS=[
+ {id:'math',n:'Math Quest',d:'Follow the map. Questions with hints, plus a video step.',col:'#7a5cff',ic:'emerald'},
+ {id:'sci',n:'Science Videos',d:'Watch a real SciShow Kids video, then answer questions.',col:'#1f8fc0',ic:'flask',lessons:[
+  {title:'Why do leaves change color?',tag:'Watch, then 3 questions',qs:[
+   vq({vid:{id:'Xk4-6II8l5Q',title:'Why Do Leaves Change Colors in the Fall?',chan:'SciShow Kids',q:'scishow kids why do leaves change color',frames:['Leaves are green because of chlorophyll','Chlorophyll helps leaves make food from sunlight','In fall, the green fades away','Yellow and orange were hiding underneath']},txt:'What makes leaves green?',ans:'Chlorophyll',opts:['Chlorophyll','Paint','Rain','Dirt'],hint:'The video said leaves are green because of chlorophyll.'}),
+   ASK('What do leaves use to make food?',['Sunlight','Snow','Rocks','Wind'],'Chlorophyll helps leaves make food from sunlight.'),
+   ASK('When does the green fade away?',['In fall','In summer','At lunch','Never'],'The video said the green fades away in fall.')]},
+  {title:'Where does fog come from?',tag:'Watch, then 3 questions',qs:[
+   vq({vid:{id:'kSlq08dm89I',title:'Where Does Fog Come From?',chan:'SciShow Kids',q:'scishow kids fog',frames:['Fog is a cloud near the ground','It is made of tiny water drops','Cool air turns water vapor into drops','When the air warms, fog goes away']},txt:'What is fog?',ans:'A cloud near the ground',opts:['A cloud near the ground','Smoke','Snow','Dust'],hint:'Fog is a cloud that sits low, near the ground.'}),
+   ASK('What is fog made of?',['Tiny water drops','Sand','Cotton','Sugar'],'Like clouds, fog is made of tiny drops of water.'),
+   ASK('What makes fog go away?',['The air warms up','It gets darker','A loud noise','It rains candy'],'When the air warms up, the tiny drops dry up.')]},
+  {title:'What are clouds made of?',tag:'Watch, then 3 questions',qs:[
+   vq({vid:{id:'DigBbR3FeP8',title:'What Are Clouds Made Of?',chan:'SciShow Kids',q:'scishow kids clouds',frames:['The sun warms up water','Water rises as an invisible gas','High up, it cools into tiny drops','Lots of tiny drops make a cloud']},txt:'What are clouds made of?',ans:'Tiny water drops',opts:['Tiny water drops','Cotton','Smoke','Sand'],hint:'Lots of tiny drops of water make a cloud.'}),
+   ASK('What warms up the water?',['The sun','The moon','The wind','Trees'],'The sun warms up water so it rises.'),
+   ASK('What happens when the water gets high up?',['It cools into drops','It turns to rock','It gets hotter','It vanishes'],'High up, it cools into tiny drops.')]}]},
+ {id:'mc',n:'Minecraft Club',d:'Gameplay and coding videos, then questions and coding puzzles.',col:'#3a8f3c',ic:'pick',lessons:[
+  {title:'Build a tiny house',tag:'Play video, then 3 questions',qs:[
+   vq({vid:{id:'FogWKMnvkn0',title:'Tiny Starter House Tutorial',chan:'ItsMarloe',q:'minecraft build a small house for kids',frames:['Step 1: Punch a tree to get wood','Step 2: Turn wood into planks','Step 3: Build four walls','Step 4: Add a door and a roof']},txt:'What do you get from a tree first?',ans:'Wood',opts:['Wood','Stone','Glass','Wool'],hint:'Step 1 was punching a tree to get wood.'}),
+   ASK('What do you turn wood into?',['Planks','Water','Sand','Lava'],'Step 2 turned wood into planks.'),
+   ASK('What goes on last?',['A door and a roof','The floor','A tree','Nothing'],'Step 4 added a door and a roof.')]},
+  {title:'Code EM to the emerald',tag:'Coding video, then 2 coding puzzles',qs:[
+   vq({vid:{id:'mnqj551lwBU',title:'Minecraft Hour of Code',chan:'Microsoft MakeCode',q:'minecraft coding for kids',frames:['Code is a list of steps','The computer does each step in order','Each arrow moves EM one block','Test it, fix it, try again']},txt:'What does the computer do with your steps?',ans:'Does them in order',opts:['Does them in order','Mixes them up','Skips them','Does only one'],hint:'The video said the computer does each step in order.'}),
+   {code:true,txt:'Code EM to the emerald',ans:'win',grid:{w:6,h:4,start:[0,3],goal:[3,3],walls:[]},hint:'Count the blocks between EM and the emerald, then try again.'},
+   {code:true,txt:'Go around the wall',ans:'win',grid:{w:6,h:4,start:[0,3],goal:[4,1],walls:[[2,3],[2,2]]},hint:'Grey blocks are walls. Try going up first.'}]}]}];
+function startTrack(t,li){const T=TRACKS.find(x=>x.id===t),L=T.lessons[li];S.track=t;S.lid=t+li;S.title=L.title;S.q=0;S.first=0;S.lg=0;S.vg=0;
+ S.qs=L.qs.map(q=>({...q,seen:false,prog:[],opts:q.opts?[...q.opts].sort(()=>rnd()-.5):null}));location.hash='lesson'}
+function lessonsView(){app.innerHTML=`<h2 style="font-size:clamp(30px,4vw,42px)">Choose a lesson</h2><p class="sub" style="margin-bottom:16px">Three kinds of lessons. Every right answer earns emeralds for EM. Videos are real YouTube videos. Questions are written from each video's topic, so check them against the video.</p>
+ <div class="tracks">${TRACKS.map(T=>`<div class="trk"><div class="th" style="background:${T.col}"><div class="ic">${pix(T.ic)}</div><div><h2>${T.n}</h2><small>${T.d}</small>${(()=>{const p=PETS.find(x=>x.track===T.id);return `<span class="prize"><i>${pix(p.id)}</i>${S.eq.pet===p.id||p.ok()?'Pet won: ':'Finish the track to win '}${p.n}</span>`})()}</div></div><div class="tl">
+ ${T.id==='math'?(S.done<30?`<button class="lsn" id="mgo"><span><b>Lesson ${S.done+1}: ${LESSONS[S.done]}</b><span class="tag">${S.done===4?'Video, then 4 questions':'5 questions with hints'}</span></span><span class="go">Start</span></button>`:'')+`<a class="lsn" href="#map"><span><b>Open the map</b><span class="tag">${S.done} of 30 lessons done · ${WORLDS[curWorld()].n}</span></span><span class="go">Map</span></a>`
+ :T.lessons.map((L,i)=>{const f=S.fin.has(T.id+i);return `<button class="lsn ${f?'fin':''}" data-t="${T.id}" data-l="${i}"><span><b>${L.title}</b><span class="tag">${L.tag}</span></span><span class="go">${f?'Done ✓':'Start'}</span></button>`}).join('')}</div></div>`).join('')}</div>`;
+ const m=document.getElementById('mgo');if(m)m.onclick=startLesson;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startTrack(b.dataset.t,+b.dataset.l))}
+function codeBox(Q){const g=Q.grid;let cells='';for(let r=0;r<g.h;r++)for(let c=0;c<g.w;c++){const w=g.walls.some(([x,y])=>x===c&&y===r);cells+=`<div class="cc ${w?'wall':''}">${c===g.goal[0]&&r===g.goal[1]?pix('emerald'):''}</div>`}
+ return `<div class="vq disp">${Q.txt}</div><div class="cgrid" style="grid-template-columns:repeat(${g.w},minmax(0,1fr))">${cells}<div class="cem" id="cem" style="width:${100/g.w}%;height:${100/g.h}%"><svg viewBox="-26 -160 52 52">${nox({},'happy')}</svg></div></div>
+ <div class="cprog" id="cprog"></div><div class="cmds">${[['U','↑ Up'],['D','↓ Down'],['L','← Left'],['R','→ Right']].map(([k,t])=>`<button data-cmd="${k}">${t}</button>`).join('')}<button class="btn" id="crun">Run</button><button class="btn alt" id="cclr">Clear</button></div>`}
+function codeWire(Q,pick){const g=Q.grid,cem=document.getElementById('cem'),cp=document.getElementById('cprog'),D={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},A={U:'↑',D:'↓',L:'←',R:'→'};
+ const place=([c,r])=>{cem.style.left=c/g.w*100+'%';cem.style.top=r/g.h*100+'%'};place(g.start);
+ const draw=()=>{cp.innerHTML=Q.prog.length?Q.prog.map(k=>`<b>${A[k]}</b>`).join(''):'<span>Tap arrows to add steps, then press Run</span>'};draw();
+ app.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{if(Q.prog.length<10&&!S.locked){Q.prog.push(b.dataset.cmd);draw()}});
+ document.getElementById('cclr').onclick=()=>{Q.prog=[];draw();place(g.start)};
+ const run=document.getElementById('crun');run.onclick=()=>{if(S.locked||!Q.prog.length)return;draw();let p=[...g.start],i=0;run.disabled=true;place(p);
+  const end=win=>{run.disabled=false;pick(document.createElement('button'),win?Q.ans:null);if(!win)setTimeout(()=>place(g.start),700)};
+  const iv=setInterval(()=>{const b=cp.children[i];if(i>=Q.prog.length){clearInterval(iv);end(p[0]===g.goal[0]&&p[1]===g.goal[1]);return}
+   const [dx,dy]=D[Q.prog[i]],n=[p[0]+dx,p[1]+dy];
+   if(n[0]<0||n[1]<0||n[0]>=g.w||n[1]>=g.h||g.walls.some(([x,y])=>x===n[0]&&y===n[1])){clearInterval(iv);if(b)b.classList.add('bad');end(false);return}
+   p=n;place(p);if(b)b.classList.add('on');i++},420)}}
+
+const PETS=[
+ {id:'owl',n:'Hoot the owl',track:'math',req:'Finish all 3 Math Quest worlds',ok:()=>S.done>=30},
+ {id:'bee',n:'Buzzy the bee',track:'sci',req:'Finish every Science Videos lesson',ok:()=>[0,1,2].every(i=>S.fin.has('sci'+i))},
+ {id:'cube',n:'Bloop the cube',track:'mc',req:'Finish every Minecraft Club lesson',ok:()=>[0,1].every(i=>S.fin.has('mc'+i))}];
+const petOpen=p=>S.testAll||p.ok();
+function petSvg(id){return pix(id).replace('<svg','<svg x="30" y="-30" width="28" height="28"')}
+function newPet(){const p=PETS.find(p=>p.ok()&&!S.petsSeen.has(p.id));if(p)S.petsSeen.add(p.id);return p}
+const CHESTS=[2,4,7];
+function chestTile(after){const a=NODES[after-1],b=NODES[after],t=[];let [c,r]=a;while(c!==b[0]){c+=Math.sign(b[0]-c);t.push([c,r])}while(r!==b[1]){r+=Math.sign(b[1]-r);t.push([c,r])}return t[Math.floor((t.length-1)/2)]}
+function chestState(a){return S.opened.has(a)?'open':S.done>=a?'ready':'locked'}
+function roll(force){const r=force?0:Math.random(),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+ const rares=ITEMS.map((_,k)=>k).filter(k=>ITEMS[k].rare&&!S.owned.has(k));
+ if(r<.08&&rares.length)return {k:pickOne(rares),rare:true};
+ const reg=ITEMS.map((_,k)=>k).filter(k=>!ITEMS[k].rare&&!ITEMS[k].award&&!S.owned.has(k));
+ if(r<.3&&reg.length)return {k:pickOne(reg)};
+ return {g:15+Math.floor(Math.random()*26)}}
+function openChest(after,force){const ov=document.createElement('div');ov.className='ov';
+ const close=()=>{ov.remove();route()};
+ ov.innerHTML=`<div class="dlg chestdlg"><h2>Treasure chest!</h2><button class="chestbtn" id="pop" aria-label="Open the chest">${pix('chest')}</button><p class="sub" style="text-align:center">Tap the chest to open it</p></div>`;
+ document.body.appendChild(ov);
+ ov.querySelector('#pop').onclick=()=>{if(after!=null)S.opened.add(after);const L=roll(force),d=ov.querySelector('.dlg');
+  const rays=`<div class="loot ${L.rare?'rare':''}">`;
+  if(L.g){S.gems+=L.g;stats();d.innerHTML=`<h2>+${L.g} emeralds!</h2>${rays}<div class="lootart">${pix('emerald')}</div></div><p class="sub">Spend them in the Store.</p><div class="row"><button class="btn" id="ok">Yay!</button></div>`}
+  else{const it=ITEMS[L.k];S.owned.add(L.k);stats();
+   d.innerHTML=`${L.rare?'<div class="rarebadge">RARE DROP</div>':''}<h2>${it.n}!</h2>${rays}<div class="lootart">${icon(L.k)}</div></div><p class="sub">${L.rare?`Super rare! It costs ${it.p} emeralds in the Store.`:'New gear for EM.'}</p><div class="row"><button class="btn" id="wear">Put it on EM</button><button class="btn alt" id="ok">Keep it</button></div>`;
+   d.querySelector('#wear').onclick=()=>{S.eq[it.s]=L.k;close()}}
+  d.insertAdjacentHTML('beforeend','<p class="odds">Chests usually hold emeralds, sometimes gear, and rarely (about 1 in 12) a rare item.</p>');
+  d.querySelector('#ok').onclick=close}}
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SETS=['opened','petsSeen','fin','seenLooks','owned'],KEEP=['opened','petsSeen','fin','seenLooks','owned','eq','look','done','gems','right','streak','best','days','testAll','view','kid'];
+function snap(){const o={};KEEP.forEach(k=>{o[k]=SETS.includes(k)?[...S[k]]:S[k]});return JSON.parse(JSON.stringify(o))}
+function loadSnap(o){KEEP.forEach(k=>{S[k]=SETS.includes(k)?new Set(o[k]||[]):o[k]});Object.assign(S,{qs:[],q:0,last:null,moveFrom:null,preview:null,track:'math'})}
+let KIDS={};try{KIDS=JSON.parse(localStorage.getItem('ll_kids')||'{}')}catch(e){}
+function saveKids(){if(S.kid)KIDS[S.kid]=snap();try{localStorage.setItem('ll_kids',JSON.stringify(KIDS));localStorage.setItem('ll_cur',S.kid||'')}catch(e){}}
+const FRESH={opened:[],petsSeen:[],fin:[],seenLooks:[],owned:[],eq:{},look:{eyes:'teal',hair:'none',body:'shadow'},done:0,gems:0,right:0,streak:0,best:0,days:1,testAll:true,view:0};
+function kidsView(msg){const names=Object.keys(KIDS);
+ app.innerHTML=`<section class="card kidsc"><h2 style="font-size:clamp(30px,4vw,42px)">Who's learning today?</h2><p class="sub">Each kid gets their own EM, emeralds, gear and map progress.</p>
+ <div class="kidgrid">${names.map(n=>{const k=KIDS[n];return `<button class="kid ${n===S.kid?'on':''}" data-n="${esc(n)}"><svg viewBox="-60 -185 120 195">${nox(k.eq||{},'happy',k.look)}</svg><b>${esc(n)}</b><span>${GEM} ${k.gems} · ${WORLDS[Math.min(2,Math.floor(k.done/10))].n} · ${k.done} of 30</span></button>`}).join('')}
+ <form class="kid add" id="addkid"><div class="plus">+</div><b>Add a kid</b><input id="kidname" maxlength="20" placeholder="Kid's first name" autocomplete="off" aria-label="Kid's first name"><button class="btn" type="submit">Start learning</button><span class="err" id="kerr">${msg||''}</span></form></div>
+ <p class="sub" style="margin-top:14px">Mockup: profiles save in this browser only. In the real app a grown-up makes one account, then adds each kid.</p></section>`;
+ app.querySelectorAll('.kid[data-n]').forEach(b=>b.onclick=()=>{saveKids();loadSnap(KIDS[b.dataset.n]);S.kid=b.dataset.n;saveKids();stats();location.hash='map';route()});
+ document.getElementById('addkid').onsubmit=e=>{e.preventDefault();const n=document.getElementById('kidname').value.trim().replace(/\s+/g,' ');
+  if(!n)return kidsView('Type a name first.');if(KIDS[n])return kidsView(`${esc(n)} already has a profile. Tap it to keep going.`);
+  saveKids();loadSnap(JSON.parse(JSON.stringify(FRESH)));S.kid=n;newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));saveKids();stats();location.hash='map';route()}}
+
+function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v===mapView?'map':h)));
+ if(h==='reward'&&!S.last&&S.done<30){S.done++;S.gems+=47;S.first=4;S.last={l:S.done,first:4,lg:47};stats()}
+ v();window.scrollTo(0,0)}
+newLooks().forEach(([g,o])=>S.seenLooks.add(g+o.id));
+{const DEMO=snap();if(!Object.keys(KIDS).length){S.kid='Landon';KIDS.Landon=snap()}let cur='';try{cur=localStorage.getItem('ll_cur')||''}catch(e){}if(cur&&KIDS[cur]){loadSnap(KIDS[cur]);S.kid=cur}else if(!cur){S.kid=null}}
+window.addEventListener('hashchange',route);stats();route();
+}
+</script>
+
+</body>
+</html>
