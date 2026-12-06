@@ -170,12 +170,12 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .battle .hp{flex:1;text-align:left}.battle .hp b{font-size:15px}.battle .hp small{color:#cfc6ff;font-weight:700}
 .hpbar{height:14px;background:#1b1340;border-radius:7px;overflow:hidden;border:2px solid #ffffff33}.hpbar i{display:block;height:100%;background:#2ee07a;transition:width .3s}.hpbar.mon i{background:#ff6b6b}
 .arena{position:relative;max-width:460px;margin:0 auto}.arena svg{width:100%;height:auto;display:block}
-#emg,#mong{transform-box:fill-box;transform-origin:50% 100%}
+#emg,#mong,#petg{transform-box:fill-box;transform-origin:50% 100%}
 .lunge{animation:lunge .35s}@keyframes lunge{50%{transform:translateX(40px)}}
 .lunge2{animation:lunge2 .35s}@keyframes lunge2{50%{transform:translateX(-30px)}}
 .ouch{animation:ouch .3s}@keyframes ouch{25%{transform:translateX(-5px);filter:brightness(1.8)}75%{transform:translateX(5px)}}
 .gone{animation:gone .9s .2s forwards}@keyframes gone{to{transform:scale(.2) translateY(-40px);opacity:0}}
-.dmg{position:absolute;top:28%;font:800 30px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 #000;animation:dmg .9s forwards;pointer-events:none}.dmg.big{color:var(--gold);font-size:38px}@keyframes dmg{to{transform:translateY(-40px);opacity:0}}
+.dmg{position:absolute;top:28%;font:800 30px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 #000;animation:dmg .9s forwards;pointer-events:none}.dmg.petd{color:#8ff0ff;font-size:26px}.dmg.big{color:var(--gold);font-size:38px}@keyframes dmg{to{transform:translateY(-40px);opacity:0}}
 .btn:disabled{opacity:.45;box-shadow:none;cursor:default}
 </style>
 
@@ -187,7 +187,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v19. After each lesson EM fights a friendly monster with the gear it wears. Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v20. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -200,7 +200,8 @@ const ITEMS=[
  {n:'Wood Buckler',s:'shield',t:'wood',streak:3},{n:'Bronze Shield',s:'shield',t:'bronze',streak:5},{n:'Crystal Shield',s:'shield',t:'crystal',streak:8},{n:'Starlight Shield',s:'shield',t:'star',streak:12},
  {n:'Dragon Blade',s:'sword',t:'dragon',rare:1},{n:'Phoenix Helmet',s:'helmet',t:'phoenix',rare:1},{n:'Galaxy Armor',s:'chest',t:'galaxy',rare:1},{n:'Void Shield',s:'shield',t:'void',rare:1},
  {n:'Lava Sword',s:'sword',t:'lava',award:1},{n:'Diamond Shield',s:'shield',t:'diamond',award:1},{n:'Obsidian Armor',s:'chest',t:'obsidian',award:1},
- {n:'Lava Mace',s:'sword',t:'lavam'},{n:'Rainbow Axe',s:'sword',t:'rainbow',rare:1},{n:'Rainbow Helmet',s:'helmet',t:'rainbow',rare:1},{n:'Rainbow Armor',s:'chest',t:'rainbow',rare:1},{n:'Rainbow Shield',s:'shield',t:'rainbow',rare:1}];
+ {n:'Lava Mace',s:'sword',t:'lavam'},{n:'Rainbow Axe',s:'sword',t:'rainbow',rare:1},{n:'Rainbow Helmet',s:'helmet',t:'rainbow',rare:1},{n:'Rainbow Armor',s:'chest',t:'rainbow',rare:1},{n:'Rainbow Shield',s:'shield',t:'rainbow',rare:1},
+ {n:'Bronze Pet Armor',s:'petarmor',t:'bronze'},{n:'Crystal Pet Armor',s:'petarmor',t:'crystal'},{n:'Starlight Pet Armor',s:'petarmor',t:'star'},{n:'Rainbow Pet Armor',s:'petarmor',t:'rainbow',rare:1}];
 const LESSONS=['Counting to 20','Adding within 5','Adding within 10','Taking away within 5','Skip counting by 2s','Taking away within 10','Which is more?','Making 10','Doubles to 10','Boss: Meadow review',
  'Counting to 50','Number after','Number before','Adding within 15','Taking away within 15','Tens and ones','Adding 3 numbers','Adding within 20','Taking away within 20','Boss: Desert review',
  'Counting by 5s','Counting by 10s','Adding tens','Tens and ones to 99','Missing numbers','Doubles to 20','Which is bigger to 100?','Adding and taking away','Word problems','Boss: Frosty review'];
@@ -244,11 +245,12 @@ function nox(eq,mood,lk){eq=eq||{};lk=lk||S.look;const ec=lookOpt('eyes',lk.eyes
  <ellipse cx="-9" cy="-131" rx="8" ry="6" fill="${eye}" opacity=".25"/><ellipse cx="9" cy="-131" rx="8" ry="6" fill="${eye}" opacity=".25"/>
  <ellipse cx="-9" cy="-131" rx="5" ry="${ry}" fill="${eye}"/><ellipse cx="9" cy="-131" rx="5" ry="${ry}" fill="${eye}"/>
  ${mood==='happy'?`<path d="M-6,-121 Q0,-117 6,-121" stroke="${ec}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`:''}
- ${hairSvg(lk.hair,true)}${eq.helmet!=null?helmet(ITEMS[eq.helmet].t):''}${eq.pet?petSvg(eq.pet):''}`}
+ ${hairSvg(lk.hair,true)}${eq.helmet!=null?helmet(ITEMS[eq.helmet].t):''}${eq.pet?petSvg(eq.pet,eq.petarmor):''}`}
 function icon(i){const it=ITEMS[i],t=it.t;
  if(it.s==='shield')return `<svg viewBox="-46 -94 36 48">${shield(t)}</svg>`;
  if(it.s==='sword')return `<svg viewBox="-24 -74 48 86">${sword(t)}</svg>`;
  if(it.s==='helmet')return `<svg viewBox="-30 -182 60 50"><rect x="-21" y="-152" width="42" height="20" rx="10" fill="#231a3a"/>${helmet(t)}</svg>`;
+ if(it.s==='petarmor')return `<svg viewBox="28 -34 32 34">${petSvg(S.eq.pet||'bee',i)}</svg>`;
  return `<svg viewBox="-32 -118 64 50">${chest(t)}</svg>`}
 
 let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -429,9 +431,9 @@ function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
  document.getElementById('shop').onclick=()=>{location.hash='store'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
 
-function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Weapons'],['helmet','Helmets'],['chest','Armor'],['shield','Shields']];
+function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Weapons'],['helmet','Helmets'],['chest','Armor'],['shield','Shields'],['petarmor','Pet armor']];
  app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">${GEM} ${S.gems} emeralds</div></aside>
- <section class="card"><h2 style="font-size:34px">Store</h2><p class="sub">Spend emeralds on gear, then tap it to put it on EM. Legendary gear comes from <a href="#awards">Awards</a>. Rare gear costs a lot, or drops rarely from treasure chests on the map.</p><button class="btn alt" id="testchest" style="margin-bottom:12px;font-size:15px;padding:8px 14px">Test: open a chest with a rare drop</button>
+ <section class="card"><h2 style="font-size:34px">Store</h2><p class="sub">Spend emeralds on gear, then tap it to put it on EM. Legendary gear comes from <a href="#awards">Awards</a>. Rare gear costs a lot, or drops rarely from treasure chests on the map. Pet armor goes on your pet and makes it hit harder in monster fights.</p><button class="btn alt" id="testchest" style="margin-bottom:12px;font-size:15px;padding:8px 14px">Test: open a chest with a rare drop</button>
  <div id="msg" class="fb ${msg?msg[0]:''}" ${msg?'':'hidden'}>${msg?msg[1]:''}</div>
  ${slots.map(([s,l])=>`<div class="slot"><h3>${l}</h3><div class="items">${ITEMS.map((it,k)=>{if(it.s!==s)return '';
   if(S.owned.has(k))return `<button class="it ${S.eq[s]===k?'eq':''}" data-k="${k}" data-a="wear">${icon(k)}${it.n}<span>${S.eq[s]===k?'Wearing':'Tap to wear'}</span></button>`;
@@ -582,7 +584,8 @@ const PETS=[
  {id:'parrot',n:'Pip the parrot',land:1,req:'Reach the end of Sunny Desert',ok:()=>S.done>=20},
  {id:'owl',n:'Hoot the owl',land:2,req:'Reach the end of Frosty Peaks',ok:()=>S.done>=30}];
 const petOpen=p=>p.ok();
-function petSvg(id){return pix(id).replace('<svg','<svg x="30" y="-30" width="28" height="28"')}
+function petArmor(t,x,y,w){if(!t)return '';const [f,d]=T[t];const u=w/28;return `<g transform="translate(${x},${y}) scale(${u})"><rect x="5" y="13" width="18" height="8" fill="${f}" stroke="${d}" stroke-width="1.2"/><rect x="12" y="14.5" width="4" height="5" fill="${d}"/><rect x="7" y="-1" width="14" height="4" fill="${f}" stroke="${d}" stroke-width="1"/><rect x="12.5" y="-4" width="3" height="3" fill="${d}"/></g>`}
+function petSvg(id,pa,x,y,w){x=x==null?30:x;y=y==null?-30:y;w=w||28;return pix(id).replace('<svg',`<svg x="${x}" y="${y}" width="${w}" height="${w}"`)+(pa!=null&&ITEMS[pa]?petArmor(ITEMS[pa].t,x,y,w):'')}
 function newPet(){const p=PETS.find(p=>p.ok()&&!S.petsSeen.has(p.id));if(p)S.petsSeen.add(p.id);return p}
 const CHESTS=[2,4,7];
 function chestTile(after){const a=NODES[after-1],b=NODES[after],t=[];let [c,r]=a;while(c!==b[0]){c+=Math.sign(b[0]-c);t.push([c,r])}while(r!==b[1]){r+=Math.sign(b[1]-r);t.push([c,r])}return t[Math.floor((t.length-1)/2)]}
@@ -638,8 +641,9 @@ function subjCount(s,i){let n=0;for(let j=0;j<i;j++)if(stopSubject(j)===s)n++;re
 function stopTitle(i){const s=stopSubject(i);if(s==='math')return LESSONS[i];if(s==='read')return 'Word fun';const T=TRACKS.find(x=>x.id===s);return T.lessons[subjCount(s,i)%T.lessons.length].title}
 
 
+const PETPOW={bee:3,parrot:4,owl:5,cube:3};
 const TIER={wood:1,bronze:2,crystal:3,star:4,lavam:3,lava:5,diamond:5,obsidian:5,dragon:6,phoenix:6,galaxy:6,void:6,rainbow:7};
-function gearStats(){const tr=k=>S.eq[k]!=null&&ITEMS[S.eq[k]]?TIER[ITEMS[S.eq[k]].t]||0:0;return {atk:S.eq.sword!=null?3+3*tr('sword'):2,def:tr('helmet')+tr('chest')+tr('shield'),wpn:S.eq.sword!=null?ITEMS[S.eq.sword].n:'bare hands'}}
+function gearStats(){const tr=k=>S.eq[k]!=null&&ITEMS[S.eq[k]]?TIER[ITEMS[S.eq[k]].t]||0:0;return {atk:S.eq.sword!=null?3+3*tr('sword'):2,def:tr('helmet')+tr('chest')+tr('shield'),wpn:S.eq.sword!=null?ITEMS[S.eq.sword].n:'bare hands',pet:S.eq.pet||null,patk:S.eq.pet?(PETPOW[S.eq.pet]||3)+tr('petarmor'):0}}
 const MONS=[{n:'Bloblet',b:'King Bloblet',k:'slime'},{n:'Prickles',b:'Big Prickles',k:'cactus'},{n:'Frostpuff',b:'Frostpuff Giant',k:'frost'}];
 function monSvg(k,boss){const E=(x,y,c)=>`<rect x="${x}" y="${y}" width="9" height="10" fill="#fff"/><rect x="${x+4}" y="${y+4}" width="5" height="6" fill="${c||'#1a1a2e'}"/>`;
  const smile=(x,y)=>`<rect x="${x}" y="${y+3}" width="12" height="3" fill="#1a1a2e"/><rect x="${x-3}" y="${y}" width="3" height="3" fill="#1a1a2e"/><rect x="${x+12}" y="${y}" width="3" height="3" fill="#1a1a2e"/>`;
@@ -656,22 +660,25 @@ function battleView(){const B=S.bt||newBattle(),G=gearStats(),bonus=B.boss?15:5;
  app.innerHTML=`<section class="card reward battle"><div class="disp" style="font-size:20px;color:#cfc6ff">${B.boss?'Boss battle':'Monster time'} · ${WORLDS[B.w].n}</div>
  <h2 id="btitle">${B.over==='win'?`${B.name} poofed away!`:B.over==='lose'?`${B.name} bounced away!`:`A ${B.name} appears!`}</h2>
  <div class="hpwrap"><div class="hp"><b>EM</b><div class="hpbar"><i id="emhp" style="width:${B.em/B.emMax*100}%"></i></div><small id="emtx">${B.em} / ${B.emMax}</small></div><div class="hp"><b>${B.name}</b><div class="hpbar mon"><i id="monhp" style="width:${B.hp/B.max*100}%"></i></div><small id="montx">${B.hp} / ${B.max}</small></div></div>
- <div class="arena" id="arena"><svg viewBox="-160 -200 320 215"><ellipse cx="0" cy="4" rx="150" ry="10" fill="#000" opacity=".18"/><g transform="translate(-80,0)"><g id="emg">${nox(S.eq,B.over==='lose'?'sad':'happy')}</g></g><g transform="translate(${B.boss?22:40},${B.boss?-96:-72}) scale(${B.boss?1.6:1.2})"><g id="mong" class="${B.over==='win'?'gone':''}">${monSvg(B.k,B.boss)}</g></g></svg></div>
- <div class="brk"><span>Attack <b>${G.atk}</b> · ${G.wpn}</span><span>Defense <b>${G.def}</b> · helmet + armor + shield</span><span>Power strikes <b id="pw">${B.power}</b> · from first-try answers</span></div>
- <p id="blog" style="min-height:1.4em;margin:10px auto;max-width:34em">${B.over==='win'?`EM wins! <b>+${bonus} bonus emeralds.</b>`:B.over==='lose'?'No worries, you keep all your emeralds. Better gear from the Store makes EM stronger, and first-try answers give power strikes.':'Tap Swing to attack. Better weapons hit harder, and better armor makes the monster hit softer.'}</p>
+ <div class="arena" id="arena"><svg viewBox="-160 -200 320 215"><ellipse cx="0" cy="4" rx="150" ry="10" fill="#000" opacity=".18"/><g transform="translate(-80,0)"><g id="emg">${nox({...S.eq,pet:null},B.over==='lose'?'sad':'happy')}</g></g>${G.pet?`<g transform="translate(-40,-46)"><g id="petg">${petSvg(G.pet,S.eq.petarmor,0,0,40)}</g></g>`:''}<g transform="translate(${B.boss?22:40},${B.boss?-96:-72}) scale(${B.boss?1.6:1.2})"><g id="mong" class="${B.over==='win'?'gone':''}">${monSvg(B.k,B.boss)}</g></g></svg></div>
+ <div class="brk"><span>Attack <b>${G.atk}</b> · ${G.wpn}</span><span>Defense <b>${G.def}</b> · helmet + armor + shield</span><span>Power strikes <b id="pw">${B.power}</b> · from first-try answers</span><span>${G.pet?`Pet ${(PETS.find(x=>x.id===G.pet)||{n:'pet'}).n.split(' ')[0]} attacks <b>${G.patk}</b>${S.eq.petarmor!=null?' · '+ITEMS[S.eq.petarmor].n:' · no pet armor'}`:'No pet yet · finish a land to win one'}</span></div>
+ <p id="blog" style="min-height:1.4em;margin:10px auto;max-width:34em">${B.over==='win'?`EM wins! <b>+${bonus} bonus emeralds.</b>`:B.over==='lose'?'No worries, you keep all your emeralds. Better gear from the Store makes EM stronger, and first-try answers give power strikes.':'Tap Swing to attack. Better weapons hit harder, better armor makes the monster hit softer, and your pet jumps in after every swing.'}</p>
  <div class="row">${B.over?`<button class="btn" id="tor">See my rewards</button>${B.over==='lose'?'<button class="btn alt" id="again">Try again</button>':''}`:`<button class="btn" id="swing">Swing!</button><button class="btn alt" id="power" ${B.power?'':'disabled'}>Power strike (${B.power})</button>`}</div></section>`;
  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
  on('swing',()=>hitMon(1));on('power',()=>{if(S.bt.power>0&&!S.bt.busy){S.bt.power--;hitMon(2)}});
  on('tor',()=>{S.bt=null;location.hash='reward'});on('again',()=>{const b=S.bt;b.hp=b.max;b.em=b.emMax;b.power=b.p0;b.over=null;b.busy=false;battleView()})}
 function banim(id,c){const e=document.getElementById(id);if(!e)return;e.classList.remove(c);void e.getBBox();e.classList.add(c);setTimeout(()=>e.classList.remove(c),400)}
-function bpop(n,side,big){const a=document.getElementById('arena');if(!a)return;const d=document.createElement('span');d.className='dmg'+(big?' big':'');d.textContent='-'+n;d.style.left=side==='mon'?'68%':'22%';a.appendChild(d);setTimeout(()=>d.remove(),950)}
+function bpop(n,side,big,pet){const a=document.getElementById('arena');if(!a)return;const d=document.createElement('span');d.className='dmg'+(big?' big':'')+(pet?' petd':'');d.textContent='-'+n;d.style.left=side==='mon'?(pet?'78%':'66%'):'22%';if(pet)d.style.top='14%';a.appendChild(d);setTimeout(()=>d.remove(),950)}
 function bupd(){const B=S.bt,set=(id,v)=>{const e=document.getElementById(id);if(e){if(id.endsWith('hp'))e.style.width=v;else e.textContent=v}};
  set('emhp',B.em/B.emMax*100+'%');set('monhp',B.hp/B.max*100+'%');set('emtx',B.em+' / '+B.emMax);set('montx',B.hp+' / '+B.max);set('pw',B.power);
  const p=document.getElementById('power');if(p){p.textContent=`Power strike (${B.power})`;p.disabled=!B.power}}
 function hitMon(mult){const B=S.bt;if(!B||B.busy||B.over)return;B.busy=true;const G=gearStats(),d=Math.max(1,Math.round(G.atk*mult+Math.floor(Math.random()*3)-1));B.hp=Math.max(0,B.hp-d);
  banim('emg','lunge');setTimeout(()=>{banim('mong','ouch');bpop(d,'mon',mult>1);bupd();const l=document.getElementById('blog');if(l)l.textContent=mult>1?`POWER STRIKE! The ${G.wpn} hits for ${d}!`:`EM swings the ${G.wpn} for ${d}!`;
   if(B.hp<=0){B.over='win';const bonus=B.boss?15:5;S.gems+=bonus;if(S.last)S.last.bb=bonus;stats();setTimeout(battleView,700);return}
-  setTimeout(monTurn,650)},250)}
+  if(G.pet)setTimeout(petTurn,600);else setTimeout(monTurn,650)},250)}
+function petTurn(){const B=S.bt;if(!B||B.over)return;const G=gearStats(),nm=(PETS.find(x=>x.id===G.pet)||{n:'Pet'}).n.split(' ')[0],d=Math.max(1,G.patk+Math.floor(Math.random()*3)-1);B.hp=Math.max(0,B.hp-d);
+ banim('petg','lunge');setTimeout(()=>{banim('mong','ouch');bpop(d,'mon',false,true);bupd();const l=document.getElementById('blog');if(l)l.textContent=`${nm} charges in for ${d}!`;
+  if(B.hp<=0){B.over='win';const bonus=B.boss?15:5;S.gems+=bonus;if(S.last)S.last.bb=bonus;stats();setTimeout(battleView,700);return}setTimeout(monTurn,650)},250)}
 function monTurn(){const B=S.bt;if(!B||B.over)return;const G=gearStats(),d=Math.max(1,B.hit-G.def+Math.floor(Math.random()*3)-1);B.em=Math.max(0,B.em-d);
  banim('mong','lunge2');setTimeout(()=>{banim('emg','ouch');bpop(d,'em',false);bupd();
   if(B.em<=0){B.over='lose';setTimeout(battleView,700);return}B.busy=false;const l=document.getElementById('blog');if(l)l.textContent=d<=2?`The ${B.name} bonks EM for ${d}. EM's armor blocks most of it!`:`The ${B.name} bonks EM for ${d}. Stronger armor would block more.`},250)}
