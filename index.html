@@ -195,7 +195,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v25. After the last stop, go inside the house for a pet party. Some monsters are thieves that grab emeralds until you beat them. Each land ends with a boss: Mossy Golem, Dusty the Dune Dragon and the Yeti King. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v26. Tap a finished stop on the map to replay it. After the last stop, go inside the house for a pet party. Some monsters are thieves that grab emeralds until you beat them. Each land ends with a boss: Mossy Golem, Dusty the Dune Dragon and the Yeti King. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -317,7 +317,7 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  const road=pt.map(([c,r])=>tl(c,r,W.road[0])+`<rect x="${c*TS+4}" y="${r*TS+4}" width="32" height="32" fill="${W.road[1]}"/>`).join('');
  const nodes=PTS.map(([x,y],i)=>{const done=i<ld,cur=i===ld&&w===cw&&S.done<30;
   const fill=done?'#ffcc33':cur?'#fff':'#c9c4dc',st=done?'#c99700':cur?'#7a5cff':'#9d98b8';
-  return `<g class="node" data-i="${i}">${cur?`<rect x="${x-30}" y="${y-30}" width="60" height="60" fill="#fff" class="pulse"/>`:''}<rect x="${x-22}" y="${y-22}" width="44" height="44" rx="4" fill="${fill}" stroke="${st}" stroke-width="5"/>
+  return `<g class="node" data-i="${i}">${done?'<title>Play this stop again</title>':''}${cur?`<rect x="${x-30}" y="${y-30}" width="60" height="60" fill="#fff" class="pulse"/>`:''}<rect x="${x-22}" y="${y-22}" width="44" height="44" rx="4" fill="${fill}" stroke="${st}" stroke-width="5"/>
   ${done?'':pix(SUBJ[stopSubject(base+i)].ic).replace('<svg',`<svg x="${x+10}" y="${y-34}" width="22" height="22"`)}<text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${base+i+1>9?19:22}" fill="${done?'#6b4b00':cur?'#2a1f5c':'#7d7898'}">${done?'★':base+i+1}</text></g>`}).join('');
  const [nx,ny]=PTS[at],i=S.done,end=[castle,pyramid,house][w]();
  const tabs=`<div class="wtabs">${WORLDS.map((X,k)=>{const n=Math.max(0,Math.min(10,S.done-k*10)),lock=k>cw;return `<button class="wt ${k===w?'on':''} ${lock?'lk':''}" data-w="${k}"><b>${X.n}</b><span>${lock?'Locked':n===10?'Complete ✓':n+' of 10'}</span></button>`}).join('')}</div>`;
@@ -331,9 +331,9 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  ${label(16,20*TS+10,W.labels[0])}${label(10*TS+16,14*TS+4,W.labels[1])}${w<2?label(14*TS,2*TS+20,W.labels[2]):''}
  ${chests}${prize}${nodes}${boss}
  ${w===cw?`<g id="noxMap" style="transform:translate(${nx-40}px,${ny+18}px)"><g transform="scale(.5)">${nox(S.eq,'happy')}</g></g>`:''}
- </svg>${card}</div><div class="legend">${Object.values(SUBJ).map(x=>`<span><i>${pix(x.ic)}</i>${x.n}</span>`).join('')}<span>Stops mix subjects at random for each kid.</span><a href="#party" style="font-weight:800">Test: preview the ending party</a></div>`;
+ </svg>${card}</div><div class="legend">${Object.values(SUBJ).map(x=>`<span><i>${pix(x.ic)}</i>${x.n}</span>`).join('')}<span>Stops mix subjects at random for each kid. Tap a finished gold stop to play it again.</span><a href="#party" style="font-weight:800">Test: preview the ending party</a></div>`;
  app.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{S.view=+b.dataset.w;S.moveFrom=null;mapView()});
- app.querySelectorAll('.node').forEach(n=>n.onclick=()=>{if(w===cw&&+n.dataset.i===ld)startLesson()});
+ app.querySelectorAll('.node').forEach(n=>n.onclick=()=>{const k=+n.dataset.i,j=base+k;if(j<S.done)startLesson(j);else if(w===cw&&k===ld)startLesson()});
  app.querySelectorAll('.chest.ready').forEach(c=>c.onclick=()=>openChest(+c.dataset.a));
  const g=document.getElementById('go');if(g)g.onclick=startLesson;const gi=document.getElementById('goin');if(gi)gi.onclick=()=>{location.hash='party'};
  if(S.moveFrom!=null){const [tx,ty]=PTS[Math.min(9,ld)];S.moveFrom=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('noxMap');if(e)e.style.transform=`translate(${tx-40}px,${ty+18}px)`}))}}
@@ -447,10 +447,10 @@ function playVid(){const pb=document.getElementById('play');if(pb)pb.hidden=true
  const iv=setInterval(()=>{if(!document.getElementById('vp')){clearInterval(iv);return}t++;const pct=t*5;award(Q,pct);
   nums.forEach((x,j)=>{if(j<Math.ceil(pct/100*nums.length))x.classList.add('on')});
   if(t>=20){clearInterval(iv);doneWatching(Q)}},300)}
-function startLesson(){if(S.done>=30)return;const sj=stopSubject(S.done);S.mapStop=true;
- if(TRACKS.some(x=>x.id===sj&&x.lessons)){const T=TRACKS.find(x=>x.id===sj);startTrack(sj,subjCount(sj,S.done)%T.lessons.length,true);return}
- if(sj==='read'){S.cur=S.done+1;S.track='read';S.lid=null;S.title=`Stop ${S.cur}: ${stopTitle(S.done)}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=readSet();location.hash='lesson';return}
- S.cur=S.done+1;S.lid=null;S.track='math';S.title=`Stop ${S.cur}: ${LESSONS[S.cur-1]}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=mkSet(S.cur);location.hash='lesson'}
+function startLesson(j){const rp=j!=null&&j<S.done;if(!rp)j=S.done;if(j>=30)return;const sj=stopSubject(j),pre=rp?`Replay stop ${j+1}`:`Stop ${j+1}`;
+ if(TRACKS.some(x=>x.id===sj&&x.lessons)){const T=TRACKS.find(x=>x.id===sj);startTrack(sj,subjCount(sj,j)%T.lessons.length,true);S.title=`${pre}: ${T.lessons[subjCount(sj,j)%T.lessons.length].title}`}
+ else{S.cur=j+1;S.track=sj==='read'?'read':'math';S.lid=null;S.title=`${pre}: ${stopTitle(j)}`;S.q=0;S.first=0;S.lg=0;S.vg=0;S.qs=sj==='read'?readSet():mkSet(j+1)}
+ S.mapStop=!rp;S.replay=rp?j:null;location.hash='lesson';if(location.hash==='#lesson')lessonView()}
 function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Lesson ${S.cur}: ${LESSONS[S.cur-1]}`;S.qs=mkSet(S.cur)}
  const Q=S.qs[S.q],it=ITEMS[S.cur-1];
  const pips=S.qs.map((_,k)=>`<i class="${k<S.q?'d':k===S.q?'c':''}"></i>`).join('');
@@ -471,7 +471,7 @@ function lessonView(){if(!S.qs.length){S.cur=S.done+1;S.track='math';S.title=`Le
 function target(){return ITEMS.map((it,k)=>({it,k})).filter(o=>!o.it.award&&!S.owned.has(o.k)).sort((a,b)=>a.it.p-b.it.p)[0]}
 function saving(){const t=target();if(!t)return '<div id="nsh">EM owns everything in the Store!</div>';const pct=Math.min(100,S.gems/t.it.p*100);
  return `<div id="nsh" class="sav"><div style="width:44px;flex:none">${icon(t.k)}</div><div style="flex:1;text-align:left"><b>Saving for the ${t.it.n}</b><div class="sbar"><i style="width:${pct}%"></i></div><small>${Math.min(S.gems,t.it.p)} of ${t.it.p} emeralds${S.gems>=t.it.p?' · Ready to buy!':''}</small></div></div>`}
-function finish(){S.gems+=5;S.lg+=5;if(S.lid)S.fin.add(S.lid);if(S.mapStop){S.mapStop=false;S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();S.bt=null;location.hash='battle'}
+function finish(){S.gems+=5;S.lg+=5;if(S.lid)S.fin.add(S.lid);if(S.replay!=null){const j=S.replay;S.replay=null;S.last={replay:true,rl:j+1,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else if(S.mapStop){S.mapStop=false;S.done++;S.last={pet:(newPet()||{}).id,l:S.done,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:'math'}}else{S.last={pet:(newPet()||{}).id,name:S.title,first:S.first,lg:S.lg,vg:S.vg||0,n:S.qs.length,track:S.track}}S.qs=[];stats();S.bt=null;location.hash='battle'}
 function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  const rays=Array.from({length:12},(_,k)=>`<path d="M0,-80 L-9,-280 L9,-280Z" fill="#ffcc33" opacity=".18" transform="rotate(${k*30} 0 -80)"/>`).join('');
  const spots=[[-80,-6],[-50,-2],[50,-2],[80,-6],[-66,-30],[66,-30],[-95,-40],[95,-40]];
@@ -481,7 +481,7 @@ function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span>${L.bb?`<span>Monster bonus <b>+${L.bb} ${GEM}</b></span>`:''}<span>EM now has <b>${S.gems} ${GEM}</b></span></div>
  ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>${WORLDS[p.land].n} complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
  <div class="row">${L.l===30?'<button class="btn" id="goin">Go inside the house</button>':''}<button class="btn ${L.l===30?'alt':''}" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
- document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
+ document.getElementById('eq').onclick=()=>{if(L.replay){S.view=Math.min(2,Math.floor((L.rl-1)/10));S.moveFrom=null;location.hash='map';return}if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
  document.getElementById('shop').onclick=()=>{location.hash='store'};const gi=document.getElementById('goin');if(gi)gi.onclick=()=>{location.hash='party'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
 
 function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Weapons'],['helmet','Helmets'],['chest','Armor'],['shield','Shields'],['petarmor','Pet armor']];
@@ -770,7 +770,7 @@ function monSvg(k,boss,thief){const E=(x,y,c)=>`${thief?`<rect x="${x-2}" y="${y
  const crown=boss&&!['golem','dragon','yeti'].includes(k)?`<g transform="translate(0,${top-12})"><rect x="18" y="4" width="24" height="7" fill="#ffcc33"/><rect x="18" y="-2" width="5" height="6" fill="#ffcc33"/><rect x="27.5" y="-4" width="5" height="8" fill="#ffcc33"/><rect x="37" y="-2" width="5" height="6" fill="#ffcc33"/><rect x="28" y="5" width="4" height="4" fill="#ff4f6b"/></g>`:'';
  const sack=thief?`<g><rect x="52" y="42" width="13" height="16" fill="#a0703c"/><rect x="54" y="39" width="9" height="4" fill="#7a4a22"/><rect x="56" y="47" width="5" height="6" fill="#2ee07a"/></g>`:'';
  return g+crown+sack}
-function newBattle(){const L=S.last||{};const w=L.l?Math.min(2,Math.floor((L.l-1)/10)):curWorld(),boss=!!(L.l&&L.l%10===0),M=MONS[w];
+function newBattle(){const L=S.last||{};const LL=L.l||L.rl,w=LL?Math.min(2,Math.floor((LL-1)/10)):curWorld(),boss=!!(LL&&LL%10===0),M=MONS[w];
  const hp=Math.round([20,32,45][w]*(boss?1.5:1)),pw=Math.min(5,L.first==null?3:L.first);
  const thief=!boss&&Math.random()<.4;S.bt={w,boss,thief,stolen:0,name:boss?M.b:(thief?'Sneaky '+M.n:M.n),k:boss?M.bk:M.k,hp,max:hp,em:30,emMax:30,power:pw,p0:pw,hit:6+w*3+(boss?3:0),over:null,busy:false};return S.bt}
 function battleView(){const B=S.bt||newBattle(),G=gearStats(),bonus=B.boss?15:5;
