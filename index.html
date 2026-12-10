@@ -178,6 +178,13 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .dmg{position:absolute;top:28%;font:800 30px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 #000;animation:dmg .9s forwards;pointer-events:none}.dmg.steal{color:#2ee07a;font-size:24px}.dmg.steal svg{width:22px;height:22px;vertical-align:middle}.dmg.petd{color:#8ff0ff;font-size:26px}.dmg.big{color:var(--gold);font-size:38px}@keyframes dmg{to{transform:translateY(-40px);opacity:0}}
 .bossbadge{background:#d93a3a;color:#fff;border-radius:6px;padding:0 8px;margin-right:6px}.mapboss{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .btn:disabled{opacity:.45;box-shadow:none;cursor:default}
+
+.party{background:#2a1f5c;color:#fff;text-align:center;padding:22px 12px;overflow:hidden;position:relative}
+.party h2{font-size:clamp(30px,5vw,46px);color:var(--gold);margin:4px 0}
+.party svg.room{width:min(100%,760px);height:auto;display:block;margin:8px auto;border-radius:12px}
+.hop{animation:hop .9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes hop{50%{transform:translateY(-14px)}}
+.sway{animation:sway 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{50%{transform:translateY(-10px) rotate(4deg)}}
+.cf{position:absolute;top:-20px;width:10px;height:14px;animation:cf linear infinite;pointer-events:none}@keyframes cf{to{transform:translateY(760px) rotate(540deg)}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f6b"/><stop offset=".25" stop-color="#ffb02e"/><stop offset=".45" stop-color="#ffe14f"/><stop offset=".65" stop-color="#4fd67a"/><stop offset=".82" stop-color="#4fb3ff"/><stop offset="1" stop-color="#9a5cff"/></linearGradient></defs></svg>
@@ -188,7 +195,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
   <div class="stats"><a class="pill kidpill" id="stKid" href="#kids">Pick a kid</a><span class="pill" id="stStreak">Streak 4</span><span class="pill" id="stLv">Lesson 5</span></div>
   <nav class="tabs" id="tabs"><a href="#kids">Kids</a><a href="#map">Map</a><a href="#lessons">Lessons</a><a href="#lesson">Lesson</a><a href="#battle">Battle</a><a href="#reward">Reward</a><a href="#store">Store</a><a href="#awards">Awards</a><a href="#looks">Looks</a></nav>
 </header>
-<div class="note">Clickable mockup v24. Some monsters are thieves that grab emeralds until you beat them. Each land ends with a boss: Mossy Golem, Dusty the Dune Dragon and the Yeti King. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
+<div class="note">Clickable mockup v25. After the last stop, go inside the house for a pet party. Some monsters are thieves that grab emeralds until you beat them. Each land ends with a boss: Mossy Golem, Dusty the Dune Dragon and the Yeti King. After each lesson EM fights a friendly monster with the gear it wears, and the pet joins in (pet armor makes it hit harder). Ages 6 to 9 (confirmed). Map stops rotate through math, science, reading, Minecraft and culture &amp; history. Math is first-grade level. A right answer earns 10 emeralds (4 after a miss), every 3 in a row adds 5, and finishing a lesson adds 5, and watching a video pays 3 at each of 3 checkpoints. Spend them in the Store. Chests on the map hold emeralds, gear or rare items. Finishing a land (meadow, desert, snow) wins a pet. Each kid's progress saves in this browser.</div>
 <main id="app"></main>
 
 <script>
@@ -315,7 +322,7 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  const [nx,ny]=PTS[at],i=S.done,end=[castle,pyramid,house][w]();
  const tabs=`<div class="wtabs">${WORLDS.map((X,k)=>{const n=Math.max(0,Math.min(10,S.done-k*10)),lock=k>cw;return `<button class="wt ${k===w?'on':''} ${lock?'lk':''}" data-w="${k}"><b>${X.n}</b><span>${lock?'Locked':n===10?'Complete ✓':n+' of 10'}</span></button>`}).join('')}</div>`;
  let card;if(w===cw&&i<30)card=`<div class="next"><div style="width:52px;flex:none">${pix(SUBJ[stopSubject(i)].ic)}</div><div><small>${SUBJ[stopSubject(i)].n} · ${W.n} · Stop ${i+1} of 30</small><h3>${stopTitle(i)}</h3>${(i+1)%10===0?`<small style="color:#d93a3a;font-weight:800">Boss fight after this stop: ${MONS[w].b}</small>`:''}</div><button class="btn" id="go">Start</button></div>`;
- else if(i>=30&&w===2)card=`<div class="next"><h3>${esc(S.kid||'You')} made it home! All 30 lessons done.</h3></div>`;
+ else if(i>=30&&w===2)card=`<div class="next"><div><h3>${esc(S.kid||'You')} made it home! All 30 lessons done.</h3></div><button class="btn" id="goin">Go inside</button></div>`;
  else if(w<cw)card=`<div class="next"><h3>${W.n} complete ✓</h3></div>`;
  else card=`<div class="next"><h3>Locked. Finish ${WORLDS[w-1].n} to open ${W.n}.</h3></div>`;
  app.innerHTML=`${tabs}<div class="fig"><svg viewBox="0 0 ${COLS*TS} ${ROWS*TS}" aria-label="${W.n} map">
@@ -324,11 +331,11 @@ function mapView(){const cw=curWorld();if(S.view==null)S.view=cw;const w=S.view,
  ${label(16,20*TS+10,W.labels[0])}${label(10*TS+16,14*TS+4,W.labels[1])}${w<2?label(14*TS,2*TS+20,W.labels[2]):''}
  ${chests}${prize}${nodes}${boss}
  ${w===cw?`<g id="noxMap" style="transform:translate(${nx-40}px,${ny+18}px)"><g transform="scale(.5)">${nox(S.eq,'happy')}</g></g>`:''}
- </svg>${card}</div><div class="legend">${Object.values(SUBJ).map(x=>`<span><i>${pix(x.ic)}</i>${x.n}</span>`).join('')}<span>Stops mix subjects at random for each kid.</span></div>`;
+ </svg>${card}</div><div class="legend">${Object.values(SUBJ).map(x=>`<span><i>${pix(x.ic)}</i>${x.n}</span>`).join('')}<span>Stops mix subjects at random for each kid.</span><a href="#party" style="font-weight:800">Test: preview the ending party</a></div>`;
  app.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{S.view=+b.dataset.w;S.moveFrom=null;mapView()});
  app.querySelectorAll('.node').forEach(n=>n.onclick=()=>{if(w===cw&&+n.dataset.i===ld)startLesson()});
  app.querySelectorAll('.chest.ready').forEach(c=>c.onclick=()=>openChest(+c.dataset.a));
- const g=document.getElementById('go');if(g)g.onclick=startLesson;
+ const g=document.getElementById('go');if(g)g.onclick=startLesson;const gi=document.getElementById('goin');if(gi)gi.onclick=()=>{location.hash='party'};
  if(S.moveFrom!=null){const [tx,ty]=PTS[Math.min(9,ld)];S.moveFrom=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('noxMap');if(e)e.style.transform=`translate(${tx-40}px,${ty+18}px)`}))}}
 
 function mk(l){const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));let a,b,ans,txt,hint,ask=false,dots=null,opts=null;
@@ -473,9 +480,9 @@ function rewardView(){const L=S.last||{l:S.done,first:4,lg:47},t=target();
  <svg class="big" viewBox="-130 -215 260 230">${rays}${nox(S.eq,'happy')}${pile}</svg>
  <div class="brk"><span>Right answers <b>+${L.lg-5-(L.vg||0)} ${GEM}</b></span>${L.vg?`<span>Watching videos <b>+${L.vg} ${GEM}</b></span>`:''}<span>Finishing the lesson <b>+5 ${GEM}</b></span>${L.bb?`<span>Monster bonus <b>+${L.bb} ${GEM}</b></span>`:''}<span>EM now has <b>${S.gems} ${GEM}</b></span></div>
  ${L.l&&L.l%10===0?`<div class="newlook">${L.l===30?`<b>${esc(S.kid||'You')} made it home!</b> EM walked all the way to ${esc(S.kid||'your')}'s house.`:`<b>World complete!</b> ${WORLDS[L.l/10-1].n} is done. Next stop: ${WORLDS[L.l/10].n}.`}</div>`:''}${(()=>{const p=L.pet&&PETS.find(x=>x.id===L.pet);return p?`<div class="newlook petwin"><span class="pi">${pix(p.id)}</span><span><b>${WORLDS[p.land].n} complete! New pet: ${p.n}.</b> Pets walk with EM everywhere.</span><button class="btn" id="takepet" style="padding:8px 14px;font-size:15px">Take ${p.n.split(' ')[0]} along</button></div>`:''})()}${(()=>{const nl=newLooks();return nl.length?`<div class="newlook"><b>New looks for EM:</b> ${nl.map(([g,o])=>o.n+' '+({eyes:'eyes',hair:'hair',body:'body'})[g]).join(', ')}. <a href="#looks">Try them on</a></div>`:''})()}<p style="max-width:34em;margin:12px auto 0">${t?(S.gems>=t.it.p?`EM can afford the ${t.it.n} now. Spend emeralds in the Store.`:`${t.it.p-S.gems} more emeralds to buy the ${t.it.n}.`):'EM owns everything in the Store!'}</p>
- <div class="row"><button class="btn" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
+ <div class="row">${L.l===30?'<button class="btn" id="goin">Go inside the house</button>':''}<button class="btn ${L.l===30?'alt':''}" id="shop">Go to Store</button><button class="btn alt" id="eq">${L.track&&L.track!=='math'?'More lessons':'Back to map'}</button></div></section>`;
  document.getElementById('eq').onclick=()=>{if(L.track&&L.track!=='math'){location.hash='lessons';return}S.view=curWorld();S.moveFrom=(S.done%10===0)?null:S.done%10-1;location.hash='map'};
- document.getElementById('shop').onclick=()=>{location.hash='store'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
+ document.getElementById('shop').onclick=()=>{location.hash='store'};const gi=document.getElementById('goin');if(gi)gi.onclick=()=>{location.hash='party'};const tp=document.getElementById('takepet');if(tp)tp.onclick=()=>{S.eq.pet=L.pet;stats();rewardView()}}
 
 function storeView(msg){setTimeout(()=>{const tc=document.getElementById('testchest');if(tc)tc.onclick=()=>openChest(null,true)});const slots=[['sword','Weapons'],['helmet','Helmets'],['chest','Armor'],['shield','Shields'],['petarmor','Pet armor']];
  app.innerHTML=`<div class="arm"><aside class="card side"><h2 style="font-size:30px">EM</h2><svg viewBox="-60 -185 120 195">${nox(S.eq,'happy')}</svg><div class="bubble">${GEM} ${S.gems} emeralds</div></aside>
@@ -715,7 +722,7 @@ function openChest(after,force){const ov=document.createElement('div');ov.classN
   d.querySelector('#ok').onclick=close}}
 
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SETS=['opened','petsSeen','fin','seenLooks','owned'],KEEP=['opened','petsSeen','fin','seenLooks','owned','eq','look','done','gems','right','streak','best','days','testAll','view','kid'];
+const SETS=['opened','petsSeen','fin','seenLooks','owned'],KEEP=['opened','petsSeen','fin','seenLooks','owned','eq','look','done','gems','right','streak','best','days','testAll','view','kid','partyPaid'];
 function snap(){const o={};KEEP.forEach(k=>{o[k]=SETS.includes(k)?[...S[k]]:S[k]});return JSON.parse(JSON.stringify(o))}
 function loadSnap(o){KEEP.forEach(k=>{S[k]=SETS.includes(k)?new Set(o[k]||[]):o[k]});Object.assign(S,{qs:[],q:0,last:null,moveFrom:null,preview:null,track:'math'})}
 let KIDS={};try{KIDS=JSON.parse(localStorage.getItem('ll_kids')||'{}')}catch(e){}
@@ -793,7 +800,31 @@ function petTurn(){const B=S.bt;if(!B||B.over)return;const G=gearStats(),nm=(PET
 function monTurn(){const B=S.bt;if(!B||B.over)return;const G=gearStats(),d=Math.max(1,B.hit-G.def+Math.floor(Math.random()*3)-1);B.em=Math.max(0,B.em-d);let take=0;if(B.thief){take=Math.max(0,Math.min(2+Math.floor(Math.random()*3),10-B.stolen,S.gems));S.gems-=take;B.stolen+=take}
  banim('mong','lunge2');setTimeout(()=>{banim('emg','ouch');bpop(d,'em',false);if(take){stats();bsteal(take)}bupd();
   if(B.em<=0){B.over='lose';setTimeout(battleView,700);return}B.busy=false;const l=document.getElementById('blog');if(l)l.textContent=take?`The ${B.name} bonks EM and grabs ${take} emeralds! Beat it to get them back.`:d<=2?`The ${B.name} bonks EM for ${d}. EM's armor blocks most of it!`:`The ${B.name} bonks EM for ${d}. Stronger armor would block more.`},250)}
-function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,battle:battleView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
+
+function partyView(){const won=PETS.filter(p=>p.ok()||S.petsSeen.has(p.id)),preview=S.done<30,pets=preview?PETS:won,kid=esc(S.kid||'Your');
+ if(!preview&&!S.partyPaid){S.partyPaid=true;S.gems+=100;stats()}
+ const TSZ=40,wall='#ffe7c2',floor=['#c98a50','#b47a44'];let room=`<rect x="0" y="0" width="760" height="300" fill="${wall}"/>`;
+ for(let x=0;x<760;x+=40)room+=`<rect x="${x}" y="0" width="20" height="300" fill="#ffdcae" opacity=".55"/>`;
+ for(let x=0;x<760;x+=40)for(let y=300;y<420;y+=40)room+=`<rect x="${x}" y="${y}" width="40" height="40" fill="${floor[Math.round((x+y)/40)%2]}"/>`;
+ room+=`<rect x="40" y="50" width="120" height="100" fill="#8fd8ff" stroke="#6b4524" stroke-width="8"/><rect x="96" y="50" width="8" height="100" fill="#6b4524"/><rect x="40" y="96" width="120" height="8" fill="#6b4524"/>`;
+ room+=`<rect x="600" y="70" width="110" height="80" fill="#fff" stroke="#6b4524" stroke-width="6"/>`+nox({...S.eq,pet:null},'happy').replace(/^/,'<g transform="translate(655,142) scale(.4)">')+'</g>';
+ const cols=['#ff4f6b','#ffb02e','#ffe14f','#4fd67a','#4fb3ff','#9a5cff'];
+ room+=`<path d="M180,24 Q380,70 580,24" stroke="#6b4524" stroke-width="3" fill="none"/>`+Array.from({length:11},(_,i)=>{const x=200+i*36,y=24+46*Math.sin(Math.PI*(i+.5)/11)*0.9;return `<polygon points="${x-12},${y-6} ${x+12},${y-6} ${x},${y+18}" fill="${cols[i%6]}"/>`}).join('');
+ room+=`<rect x="210" y="84" width="340" height="46" rx="8" fill="#fff" stroke="#7a5cff" stroke-width="4"/><text x="380" y="116" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#7a5cff">Welcome home, ${kid==='Your'?'friend':kid}!</text>`;
+ const bal=(x,y,c,d)=>`<g class="sway" style="animation-delay:${d}s"><path d="M${x},${y+30} Q${x-6},${y+60} ${x+2},${y+90}" stroke="#6b4524" stroke-width="1.5" fill="none"/><ellipse cx="${x}" cy="${y}" rx="20" ry="26" fill="${c}"/><rect x="${x-7}" y="${y-14}" width="6" height="8" fill="#fff" opacity=".6"/></g>`;
+ room+=bal(200,170,cols[0],0)+bal(235,150,cols[4],-.7)+bal(560,165,cols[3],-1.4)+bal(595,150,cols[2],-2.1);
+ room+=`<rect x="470" y="250" width="140" height="14" fill="#a06a3a"/><rect x="480" y="264" width="10" height="60" fill="#8a5a30"/><rect x="590" y="264" width="10" height="60" fill="#8a5a30"/><rect x="500" y="210" width="80" height="40" fill="#ffd1e8"/><rect x="500" y="210" width="80" height="10" fill="#fff"/><rect x="515" y="190" width="50" height="22" fill="#ff9ac8"/>${[525,540,555].map(x=>`<rect x="${x-2}" y="176" width="4" height="14" fill="#4fb3ff"/><rect x="${x-3}" y="168" width="6" height="8" fill="#ffb02e"/>`).join('')}`;
+ room+=`<g transform="translate(330,392)"><g class="hop" style="animation-duration:1.2s">${nox({...S.eq,pet:null},'happy')}</g></g>`;
+ const spots=[[150,396],[240,404],[460,404],[690,396],[110,330]];
+ room+=pets.map((p,i)=>{const [x,y]=spots[i%spots.length];return `<g class="hop" style="animation-delay:${-i*.25}s"><polygon points="${x},${y-78} ${x-12},${y-54} ${x+12},${y-54}" fill="${cols[(i+2)%6]}"/><circle cx="${x}" cy="${y-80}" r="4" fill="#fff"/>${petSvg(p.id,S.eq.petarmor,x-28,y-56,56)}</g>`}).join('');
+ if(!pets.length)room+=`<text x="380" y="290" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#6b4524">Win pets in each land to invite them to the party!</text>`;
+ const conf=Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;background:${cols[i%6]};animation-duration:${3+(i%5)*.7}s;animation-delay:${-(i%7)*.6}s"></i>`).join('');
+ app.innerHTML=`<section class="card party">${conf}<div class="disp" style="font-size:20px;color:#cfc6ff">${preview?'Preview of the ending':'The end of the Emerald Trail'}</div><h2>${preview?'Home party!':`${kid==='Your'?'You':kid} made it home!`}</h2>
+ <p style="max-width:36em;margin:0 auto">${pets.length?`${pets.map(p=>p.n.split(' ')[0]).join(', ').replace(/, ([^,]*)$/,' and $1')} threw EM a welcome home party!`:''} ${preview?'(Preview shows every pet. A real kid sees the pets they won.)':'<b>+100 emeralds</b> homecoming gift!'}</p>
+ <svg class="room" viewBox="0 0 760 420" shape-rendering="crispEdges">${room}</svg>
+ <div class="row"><button class="btn" id="pmap">Back to the map</button><button class="btn alt" id="pshop">Go to Store</button></div></section>`;
+ document.getElementById('pmap').onclick=()=>{S.view=2;location.hash='map'};document.getElementById('pshop').onclick=()=>{location.hash='store'}}
+function route(){let h=(location.hash||'#map').slice(1);if(!S.kid)h='kids';const v={kids:()=>kidsView(),map:mapView,lesson:lessonView,reward:rewardView,battle:battleView,party:partyView,store:()=>storeView(),lessons:lessonsView,looks:looksView,awards:awardsView}[h]||mapView;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v===mapView?'map':h)));
  if(h==='reward'&&!S.last&&S.done<30){S.done++;S.gems+=47;S.first=4;S.last={l:S.done,first:4,lg:47};stats()}
  v();window.scrollTo(0,0)}
